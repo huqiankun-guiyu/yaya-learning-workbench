@@ -647,6 +647,13 @@
             ${b.colorable ? `<span class="tag clay">可涂色</span>` : ""}<span class="tag sky">云端可用</span></div>
           <div class="task-foot"><span class="chip star">★ 5 共读</span><button class="btn primary sm" data-open-book="${b.id}">开始阅读</button></div>
         </div>`).join("")}</div>`;
+    } else if (t === "gallery") {
+      inner = `<div class="grid grid-4">${(D.gallery || []).map(g => `
+        <div class="card shelf-card" data-gallery="${g["编号"]}">
+          <img class="shelf-cover" src="${g["图片"]}" alt="${esc(g["名称"])}" loading="lazy" style="aspect-ratio:1/1">
+          <div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:16px">${esc(g["汉字"])}</b><span class="pinyin" style="font-size:14px;margin:0">${esc(g["拼音"])}</span></div>
+          <div style="font-size:12px;color:var(--ink-2)">${esc(g["名称"])} · 点开看图说话</div>
+        </div>`).join("")}</div>`;
     } else {
       const list = (D.poems || []).filter(x => parseInt(x["建议年龄"], 10) <= child().age + 1);
       inner = `<div class="grid grid-2">${list.map(x => `
@@ -663,7 +670,7 @@
         </div>`).join("")}</div>`;
     }
     return head("绘本与故事", `${(D.books || []).length} 本绘本，点开就能读`, "绘本与中文插画故事已内嵌到云端版本，平板/手机无需 PDF 阅读器；古诗配意境图，可逐句动画朗读") +
-      tabsHtml([["shelf", "绘本书架"], ["poems", "古诗动画与儿歌"]], "books") +
+      tabsHtml([["shelf", "绘本书架"], ["poems", "古诗动画与儿歌"], ["gallery", "看图说话·素材库"]], "books") +
       `<div class="btn-row" style="margin-bottom:16px"><button class="btn warm" data-act="read-check">✓ 今天亲子共读完成 +5★</button>
         <button class="btn sky" data-act="show-guide">共读三步法</button></div>` + inner;
   }
@@ -673,10 +680,10 @@
     const cv = $("#colorCanvas"); if (!cv) return;
     const ctx = cv.getContext("2d");
     ctx.fillStyle = "#FBF8F0"; ctx.fillRect(0, 0, cv.width, cv.height);
-    const src = (D.books || []).find(b => b.id === "lulu")?.pages[1]?.img;
+    const src = colorSrc || (D.books || []).find(b => b.id === "lulu")?.pages[1]?.img;
     if (src) {
       const im = new Image(); im.onload = () => {
-        ctx.save(); ctx.globalAlpha = .8;
+        ctx.save(); ctx.globalAlpha = colorSrc ? .45 : .8;
         const r = Math.min(cv.width / im.width, cv.height / im.height);
         const w = im.width * r, h = im.height * r;
         ctx.drawImage(im, (cv.width - w) / 2, (cv.height - h) / 2, w, h);
@@ -702,7 +709,7 @@
     const cv = $("#colorCanvas"); if (!cv) return; const ctx = cv.getContext("2d");
     ctx.fillStyle = "#FBF8F0"; ctx.fillRect(0, 0, cv.width, cv.height);
     if (lineImg) {
-      ctx.save(); ctx.globalAlpha = .8;
+      ctx.save(); ctx.globalAlpha = colorSrc ? .45 : .8;
       const r = Math.min(cv.width / lineImg.width, cv.height / lineImg.height);
       ctx.drawImage(lineImg, (cv.width - lineImg.width * r) / 2, (cv.height - lineImg.height * r) / 2, lineImg.width * r, lineImg.height * r);
       ctx.restore();
@@ -813,6 +820,10 @@
         <div class="setting"><div><div class="t">语音朗读</div><div class="d">汉字、拼音、英文单词发音</div></div>
           <button class="btn ${s.voice ? "primary" : ""} sm" data-toggle="voice">${s.voice ? "已开启" : "已关闭"}</button></div>
       </div>
+      <div class="section-title">家长育儿锦囊 <small>来自本机百度网盘同步育儿书与 /parenting-expert，云端可用</small></div>
+      <div class="card">${(D.parentTips || []).map((x, i) => `<div class="list-row"><span class="tag sage">${i + 1}</span><div class="grow"><div class="d" style="font-size:13px;color:var(--ink)">${esc(x)}</div></div></div>`).join("")}
+        <div style="font-size:12px;color:var(--ink-2);margin-top:10px">本机完整 4 本育儿书见 E:\\幼儿学习工作台\\06_家长育儿书架\\（家长中心下方资源库可打开，云端仅放要点）</div></div>
+
       <div class="section-title">本地资源库 <small>共 ${(D.resources || []).length} 个文件，带来源与 SHA256 校验</small></div>
       <div class="card">
         <div class="resource-bar">
@@ -903,6 +914,26 @@
     if (e.key === "Escape") closeReader();
   });
 
+  let colorSrc = null;
+  function showGallery(id) {
+    const g = (D.gallery || []).find(x => x["编号"] === id); if (!g) return;
+    const el = $("#poemOverlay"); el.hidden = false; document.body.style.overflow = "hidden";
+    el.innerHTML = `<div class="reader-head">
+        <button class="btn sm" data-act="poem-close">← 返回素材库</button>
+        <div class="reader-title">看图说话 · ${esc(g["名称"])}</div>
+        <button class="icon-btn" data-act="poem-close" aria-label="关闭">${ICON.close}</button></div>
+      <div class="poem-body">
+        <div class="poem-visual" style="max-width:520px"><img src="${g["图片"]}" alt="${esc(g["名称"])}"></div>
+        <div class="card" style="max-width:640px;width:100%;text-align:center">
+          <div style="font-size:34px;font-weight:900">${esc(g["汉字"])} <span style="font-size:18px;color:var(--sage-dark)">${esc(g["拼音"])}</span></div>
+          <div style="font-size:14px;line-height:1.9;color:var(--ink-2);margin:10px 0">
+            <div>① ${esc(g["提问1"])}</div><div>② ${esc(g["提问2"])}</div></div>
+          <div class="btn-row" style="justify-content:center">
+            <button class="btn sky" data-act="speak" data-text="${esc(g["汉字"])}，${esc(g["名称"])}" data-lang="zh-CN">${ICON.speaker} 听读音</button>
+            <button class="btn warm" data-act="gallery-done" data-gid="${g["编号"]}">✓ 说对了 +2★</button>
+            <button class="btn soft" data-act="gallery-color" data-src="${g["图片"]}">给这张图涂色</button>
+          </div></div></div>`;
+  }
   function poemLines(text) {
     return String(text || "").split(/(?<=。|！|？)/).map(s => s.trim()).filter(Boolean);
   }
@@ -978,7 +1009,7 @@
 
   /* ---------- 事件 ---------- */
   document.addEventListener("click", e => {
-    const t = e.target.closest("button, a[data-act], [data-open-book]");
+    const t = e.target.closest("button, a[data-act], [data-open-book], [data-gallery]");
     if (!t) return;
     if (t.dataset.view) { setView(t.dataset.view); return; }
     if (t.dataset.child) { state.activeChildId = t.dataset.child; save(); refreshChrome(); render(); return; }
@@ -1000,6 +1031,9 @@
     if (a === "speak") { speak(t.dataset.text, t.dataset.lang || "zh-CN"); return; }
     if (a === "quick-start") { setView("chars"); return; }
     if (t.dataset.openBook) { openReader(t.dataset.openBook); return; }
+    if (t.dataset.gallery) { showGallery(t.dataset.gallery); return; }
+    if (a === "gallery-done") { closePoem(); award(2, "说得真清楚！", "识字"); return; }
+    if (a === "gallery-color") { colorSrc = t.dataset.src; closePoem(); setView("focus"); tab.focus = "color"; render(); return; }
     if (t.dataset.poemShow) { showPoem(t.dataset.poemShow); return; }
     if (a === "poem-close") { closePoem(); return; }
     if (a === "poem-play") { playPoem(); return; }

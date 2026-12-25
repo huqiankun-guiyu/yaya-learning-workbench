@@ -11,19 +11,19 @@
       "colorable": false,
       "captions": [
         "封面：龟兔赛跑（英文／德文／土耳其文三语）",
-        "兔子跑得快，乌龟爬得慢，今天它们要比赛啦。",
-        "兔子说：「你肯定追不上我！」乌龟笑了笑，没有说话。",
-        "哨声一响，兔子「嗖」地一下跑远了。",
-        "乌龟一步一步，慢慢往前爬。",
-        "兔子回头一看，乌龟还在后面，心想：先睡一觉吧。",
-        "大树下，兔子躺下来，很快就睡着了。",
-        "乌龟没有停下，继续一步一步往前爬。",
-        "太阳慢慢落山，乌龟爬过了兔子身边。",
-        "兔子还在呼呼大睡，做着得第一名的梦。",
-        "乌龟快到终点啦，小动物们都为它加油！",
-        "乌龟先到了终点，赢的是坚持不放弃的它。",
-        "兔子醒来赶到终点，脸红了：「我不该骄傲。」",
-        "故事告诉我们：慢慢来、不放弃，也能到终点。"
+        "标题页：龟兔赛跑 The Tortoise and the Hare",
+        "从前，有一只跑得飞快的兔子。",
+        "还有一只慢吞吞、却很有耐心的乌龟。",
+        "兔子很骄傲：「我最快！你太慢啦！」",
+        "「我们来比赛吧！」兔子笑着说。",
+        "比赛开始了——预备，跑！",
+        "兔子跑得飞快，一下子遥遥领先。",
+        "「我这么快，可以睡一小会儿……」",
+        "兔子坐在大树下，很快就睡着了。",
+        "乌龟一直往前走，一步一步，不停下。",
+        "慢慢地，乌龟超过了睡着的兔子。",
+        "终点线就在前面啦！",
+        "乌龟赢了比赛！慢而稳，才能赢。"
       ],
       "source": "Free Kids Books（CC 授权）",
       "pages": [
@@ -33,55 +33,55 @@
         },
         {
           "img": "assets/books/tortoise/p02.webp",
-          "caption": "兔子跑得快，乌龟爬得慢，今天它们要比赛啦。"
+          "caption": "标题页：龟兔赛跑 The Tortoise and the Hare"
         },
         {
           "img": "assets/books/tortoise/p03.webp",
-          "caption": "兔子说：「你肯定追不上我！」乌龟笑了笑，没有说话。"
+          "caption": "从前，有一只跑得飞快的兔子。"
         },
         {
           "img": "assets/books/tortoise/p04.webp",
-          "caption": "哨声一响，兔子「嗖」地一下跑远了。"
+          "caption": "还有一只慢吞吞、却很有耐心的乌龟。"
         },
         {
           "img": "assets/books/tortoise/p05.webp",
-          "caption": "乌龟一步一步，慢慢往前爬。"
+          "caption": "兔子很骄傲：「我最快！你太慢啦！」"
         },
         {
           "img": "assets/books/tortoise/p06.webp",
-          "caption": "兔子回头一看，乌龟还在后面，心想：先睡一觉吧。"
+          "caption": "「我们来比赛吧！」兔子笑着说。"
         },
         {
           "img": "assets/books/tortoise/p07.webp",
-          "caption": "大树下，兔子躺下来，很快就睡着了。"
+          "caption": "比赛开始了——预备，跑！"
         },
         {
           "img": "assets/books/tortoise/p08.webp",
-          "caption": "乌龟没有停下，继续一步一步往前爬。"
+          "caption": "兔子跑得飞快，一下子遥遥领先。"
         },
         {
           "img": "assets/books/tortoise/p09.webp",
-          "caption": "太阳慢慢落山，乌龟爬过了兔子身边。"
+          "caption": "「我这么快，可以睡一小会儿……」"
         },
         {
           "img": "assets/books/tortoise/p10.webp",
-          "caption": "兔子还在呼呼大睡，做着得第一名的梦。"
+          "caption": "兔子坐在大树下，很快就睡着了。"
         },
         {
           "img": "assets/books/tortoise/p11.webp",
-          "caption": "乌龟快到终点啦，小动物们都为它加油！"
+          "caption": "乌龟一直往前走，一步一步，不停下。"
         },
         {
           "img": "assets/books/tortoise/p12.webp",
-          "caption": "乌龟先到了终点，赢的是坚持不放弃的它。"
+          "caption": "慢慢地，乌龟超过了睡着的兔子。"
         },
         {
           "img": "assets/books/tortoise/p13.webp",
-          "caption": "兔子醒来赶到终点，脸红了：「我不该骄傲。」"
+          "caption": "终点线就在前面啦！"
         },
         {
           "img": "assets/books/tortoise/p14.webp",
-          "caption": "故事告诉我们：慢慢来、不放弃，也能到终点。"
+          "caption": "乌龟赢了比赛！慢而稳，才能赢。"
         }
       ]
     },
@@ -94,98 +94,98 @@
       "kind": "科普与分享",
       "colorable": false,
       "captions": [
-        "封面：我的第一枚火箭",
-        "两个小朋友仰望夜空，想造一枚自己的小火箭。",
-        "火箭需要很多零件，大家一起想办法。",
-        "把零花钱存起来，一点点攒。",
-        "爸爸说：「先画一张设计图吧。」",
-        "画好翅膀，画好窗户，火箭越来越像啦。",
-        "数一数，我们攒了多少颗小星星？",
-        "夜空里，火箭带着梦想飞起来了。",
-        "飞过云朵，飞过月亮，飞过亮晶晶的星星。",
-        "每个人出一点点，就能一起完成大事情。",
-        "分享不是变少，而是让快乐变多。",
-        "妈妈笑着说：「你们真会合作！」",
-        "造火箭也要慢慢来，一步一步检查。",
-        "第一次试飞，火箭只飞了一小段。",
-        "没关系，调整一下再试一次！",
-        "第二次，火箭飞得又高又稳。",
-        "和小伙伴一起庆祝，分享甜甜的成果。",
-        "故事告诉我们：储蓄、合作、分享，都很棒。"
+        "封面：我的第一枚火箭股份（火箭、储蓄与分享）",
+        "天空的惊喜：夜里看天空，猜猜看，一枚小火箭的一小部分也能属于你？",
+        "认识造火箭的人：大家一起造火箭，把宇航员送到空间站。",
+        "SpaceX 怎么开始：2002 年一个小团队在空仓库里认真造火箭。",
+        "失败、学习、再试：前几次没飞好，第四次终于成功了！",
+        "会回来的火箭：火箭能飞回来重复使用，省钱又爱护地球。",
+        "猎鹰，勤快的火箭：飞上去再飞回来，每次都学到新东西。",
+        "星舰，巨型火箭：又大又强，未来能去月球和火星。",
+        "什么是公司：一群人一起做事，造玩具或造火箭。",
+        "什么是股份？像一整块派，切成小块，每一块就是一股。",
+        "你的一小块：股份虽小却是你的，团队长大，小块也会变大。",
+        "起起落落：股份像坐过山车，有涨有跌，别只看一天。",
+        "给孩子的小背包：账户由大人开设，孩子不能自己打开。",
+        "大惊喜：赠送一股作为礼物，需要大人先帮忙激活。",
+        "再配一股：配捐再送一股，凑成两股，慢慢长大。",
+        "大人保管钥匙：父母照看账户，也可以一点一点加钱，多问问题。",
+        "为什么不今天花掉：现在买玩具，还是存起来送给未来的自己？",
+        "像树一样长大：存钱像种树，浇水、慢慢长，股份也会长大。"
       ],
       "source": "Free Kids Books（CC 授权）",
       "pages": [
         {
           "img": "assets/books/rocket/p01.webp",
-          "caption": "封面：我的第一枚火箭"
+          "caption": "封面：我的第一枚火箭股份（火箭、储蓄与分享）"
         },
         {
           "img": "assets/books/rocket/p02.webp",
-          "caption": "两个小朋友仰望夜空，想造一枚自己的小火箭。"
+          "caption": "天空的惊喜：夜里看天空，猜猜看，一枚小火箭的一小部分也能属于你？"
         },
         {
           "img": "assets/books/rocket/p03.webp",
-          "caption": "火箭需要很多零件，大家一起想办法。"
+          "caption": "认识造火箭的人：大家一起造火箭，把宇航员送到空间站。"
         },
         {
           "img": "assets/books/rocket/p04.webp",
-          "caption": "把零花钱存起来，一点点攒。"
+          "caption": "SpaceX 怎么开始：2002 年一个小团队在空仓库里认真造火箭。"
         },
         {
           "img": "assets/books/rocket/p05.webp",
-          "caption": "爸爸说：「先画一张设计图吧。」"
+          "caption": "失败、学习、再试：前几次没飞好，第四次终于成功了！"
         },
         {
           "img": "assets/books/rocket/p06.webp",
-          "caption": "画好翅膀，画好窗户，火箭越来越像啦。"
+          "caption": "会回来的火箭：火箭能飞回来重复使用，省钱又爱护地球。"
         },
         {
           "img": "assets/books/rocket/p07.webp",
-          "caption": "数一数，我们攒了多少颗小星星？"
+          "caption": "猎鹰，勤快的火箭：飞上去再飞回来，每次都学到新东西。"
         },
         {
           "img": "assets/books/rocket/p08.webp",
-          "caption": "夜空里，火箭带着梦想飞起来了。"
+          "caption": "星舰，巨型火箭：又大又强，未来能去月球和火星。"
         },
         {
           "img": "assets/books/rocket/p09.webp",
-          "caption": "飞过云朵，飞过月亮，飞过亮晶晶的星星。"
+          "caption": "什么是公司：一群人一起做事，造玩具或造火箭。"
         },
         {
           "img": "assets/books/rocket/p10.webp",
-          "caption": "每个人出一点点，就能一起完成大事情。"
+          "caption": "什么是股份？像一整块派，切成小块，每一块就是一股。"
         },
         {
           "img": "assets/books/rocket/p11.webp",
-          "caption": "分享不是变少，而是让快乐变多。"
+          "caption": "你的一小块：股份虽小却是你的，团队长大，小块也会变大。"
         },
         {
           "img": "assets/books/rocket/p12.webp",
-          "caption": "妈妈笑着说：「你们真会合作！」"
+          "caption": "起起落落：股份像坐过山车，有涨有跌，别只看一天。"
         },
         {
           "img": "assets/books/rocket/p13.webp",
-          "caption": "造火箭也要慢慢来，一步一步检查。"
+          "caption": "给孩子的小背包：账户由大人开设，孩子不能自己打开。"
         },
         {
           "img": "assets/books/rocket/p14.webp",
-          "caption": "第一次试飞，火箭只飞了一小段。"
+          "caption": "大惊喜：赠送一股作为礼物，需要大人先帮忙激活。"
         },
         {
           "img": "assets/books/rocket/p15.webp",
-          "caption": "没关系，调整一下再试一次！"
+          "caption": "再配一股：配捐再送一股，凑成两股，慢慢长大。"
         },
         {
           "img": "assets/books/rocket/p16.webp",
-          "caption": "第二次，火箭飞得又高又稳。"
+          "caption": "大人保管钥匙：父母照看账户，也可以一点一点加钱，多问问题。"
         },
         {
           "img": "assets/books/rocket/p17.webp",
-          "caption": "和小伙伴一起庆祝，分享甜甜的成果。"
+          "caption": "为什么不今天花掉：现在买玩具，还是存起来送给未来的自己？"
         },
         {
           "img": "assets/books/rocket/p18.webp",
-          "caption": "故事告诉我们：储蓄、合作、分享，都很棒。"
+          "caption": "像树一样长大：存钱像种树，浇水、慢慢长，股份也会长大。"
         }
       ]
     },
@@ -198,58 +198,58 @@
       "kind": "涂色故事",
       "colorable": true,
       "captions": [
-        "封面：露露和消失的摇篮曲（可以涂色哦）",
-        "夜晚来了，露露提着小灯出门去找摇篮曲。",
-        "露露问邻居：「你听见摇篮曲了吗？」",
-        "街上静悄悄的，露露继续往前走。",
-        "大树下，露露听见了轻轻的歌声。",
-        "她帮小宝宝盖好被子，歌声又回来了。",
-        "原来摇篮曲藏在温柔的帮忙里。",
-        "妈妈轻轻哼着歌，露露安心地闭上眼睛。",
-        "晚安，小镇；晚安，小灯。",
-        "涂一涂：给露露的小灯涂上暖暖的颜色吧！"
+        "封面：露露和消失的摇篮曲（一本可以涂色的故事书）",
+        "小镇的夜晚：露露提着小灯，出门去找消失的摇篮曲。",
+        "露露问邻居：「你听见摇篮曲了吗？」邻居摇摇头。",
+        "露露哼着歌走过石板路，可周围安安静静。",
+        "露露在老树下寻找，两只小狗陪着她。",
+        "露露坐在窗边，轻轻敲着节拍，想一想歌声在哪儿。",
+        "露露带着小铃铛出门，希望能把歌声找回来。",
+        "小宝宝揉着眼睛，还不想睡呢。",
+        "奶奶轻轻哄着小宝宝，讲完最后一个故事。",
+        "整个小镇安安静静，摇篮曲又回来了。给小房子和小灯涂上颜色吧！"
       ],
       "source": "Free Kids Books（CC 授权）",
       "pages": [
         {
           "img": "assets/books/lulu/p01.webp",
-          "caption": "封面：露露和消失的摇篮曲（可以涂色哦）"
+          "caption": "封面：露露和消失的摇篮曲（一本可以涂色的故事书）"
         },
         {
           "img": "assets/books/lulu/p02.webp",
-          "caption": "夜晚来了，露露提着小灯出门去找摇篮曲。"
+          "caption": "小镇的夜晚：露露提着小灯，出门去找消失的摇篮曲。"
         },
         {
           "img": "assets/books/lulu/p03.webp",
-          "caption": "露露问邻居：「你听见摇篮曲了吗？」"
+          "caption": "露露问邻居：「你听见摇篮曲了吗？」邻居摇摇头。"
         },
         {
           "img": "assets/books/lulu/p04.webp",
-          "caption": "街上静悄悄的，露露继续往前走。"
+          "caption": "露露哼着歌走过石板路，可周围安安静静。"
         },
         {
           "img": "assets/books/lulu/p05.webp",
-          "caption": "大树下，露露听见了轻轻的歌声。"
+          "caption": "露露在老树下寻找，两只小狗陪着她。"
         },
         {
           "img": "assets/books/lulu/p06.webp",
-          "caption": "她帮小宝宝盖好被子，歌声又回来了。"
+          "caption": "露露坐在窗边，轻轻敲着节拍，想一想歌声在哪儿。"
         },
         {
           "img": "assets/books/lulu/p07.webp",
-          "caption": "原来摇篮曲藏在温柔的帮忙里。"
+          "caption": "露露带着小铃铛出门，希望能把歌声找回来。"
         },
         {
           "img": "assets/books/lulu/p08.webp",
-          "caption": "妈妈轻轻哼着歌，露露安心地闭上眼睛。"
+          "caption": "小宝宝揉着眼睛，还不想睡呢。"
         },
         {
           "img": "assets/books/lulu/p09.webp",
-          "caption": "晚安，小镇；晚安，小灯。"
+          "caption": "奶奶轻轻哄着小宝宝，讲完最后一个故事。"
         },
         {
           "img": "assets/books/lulu/p10.webp",
-          "caption": "涂一涂：给露露的小灯涂上暖暖的颜色吧！"
+          "caption": "整个小镇安安静静，摇篮曲又回来了。给小房子和小灯涂上颜色吧！"
         }
       ]
     },
@@ -262,73 +262,73 @@
       "kind": "睡前故事",
       "colorable": false,
       "captions": [
-        "封面：小刺猬的十个温柔睡前故事",
-        "池塘边，小刺猬静静看着月亮，准备进入梦乡。",
-        "小鸭子跟着妈妈，在芦苇丛里学游泳。",
-        "夜色里的池塘倒映着星星，轻轻的，静静的。",
-        "小刺猬在草丛里找到了一颗红红的草莓。",
-        "晚风轻轻吹，小刺猬靠在妈妈身边听故事。",
-        "鸟窝里，鸟宝宝安静地睡着了。",
-        "小水獭趴在睡莲叶上，看月亮慢慢升起。",
-        "小兔子和小乌龟在桥边互相说晚安。",
-        "小刺猬蜷成一个小球，做起了甜甜的梦。",
-        "月光下，小乌龟慢慢爬回自己的小窝。",
-        "兔妈妈轻轻吻了吻洞口，小兔子睡得正香。",
-        "夜晚过去，明天又会有新的小小冒险。"
+        "封面：小刺猬的睡前故事（关于好奇与安宁的十个短故事）",
+        "傍晚，小刺猬在池塘边看夕阳、闻小花。",
+        "水獭在池塘里游泳，小鸟停在枝头。",
+        "月光下，小鸟轻轻唱起晚安歌，一起慢慢呼吸。",
+        "小刺猬在花丛里看蝴蝶，看得很安静。",
+        "小刺猬和水獭坐在石头上，轻声聊着天。",
+        "鸟窝里躺着一颗鸟蛋，蜜蜂在旁边轻轻飞。",
+        "水獭趴在睡莲叶上，和小青蛙一起看水面。",
+        "小兔子和小水獭在桥边互相说晚安。",
+        "小刺猬蜷在树叶和花丛里，安静地休息。",
+        "小乌龟和小兔子坐在池边，看落叶漂过。",
+        "小兔子守在洞口，等月亮慢慢升起来。",
+        "小刺猬和小兔子依偎着看月亮，慢慢进入梦乡。"
       ],
       "source": "Free Kids Books（CC 授权）",
       "pages": [
         {
           "img": "assets/books/roots/p01.webp",
-          "caption": "封面：小刺猬的十个温柔睡前故事"
+          "caption": "封面：小刺猬的睡前故事（关于好奇与安宁的十个短故事）"
         },
         {
           "img": "assets/books/roots/p02.webp",
-          "caption": "池塘边，小刺猬静静看着月亮，准备进入梦乡。"
+          "caption": "傍晚，小刺猬在池塘边看夕阳、闻小花。"
         },
         {
           "img": "assets/books/roots/p03.webp",
-          "caption": "小鸭子跟着妈妈，在芦苇丛里学游泳。"
+          "caption": "水獭在池塘里游泳，小鸟停在枝头。"
         },
         {
           "img": "assets/books/roots/p04.webp",
-          "caption": "夜色里的池塘倒映着星星，轻轻的，静静的。"
+          "caption": "月光下，小鸟轻轻唱起晚安歌，一起慢慢呼吸。"
         },
         {
           "img": "assets/books/roots/p05.webp",
-          "caption": "小刺猬在草丛里找到了一颗红红的草莓。"
+          "caption": "小刺猬在花丛里看蝴蝶，看得很安静。"
         },
         {
           "img": "assets/books/roots/p06.webp",
-          "caption": "晚风轻轻吹，小刺猬靠在妈妈身边听故事。"
+          "caption": "小刺猬和水獭坐在石头上，轻声聊着天。"
         },
         {
           "img": "assets/books/roots/p07.webp",
-          "caption": "鸟窝里，鸟宝宝安静地睡着了。"
+          "caption": "鸟窝里躺着一颗鸟蛋，蜜蜂在旁边轻轻飞。"
         },
         {
           "img": "assets/books/roots/p08.webp",
-          "caption": "小水獭趴在睡莲叶上，看月亮慢慢升起。"
+          "caption": "水獭趴在睡莲叶上，和小青蛙一起看水面。"
         },
         {
           "img": "assets/books/roots/p09.webp",
-          "caption": "小兔子和小乌龟在桥边互相说晚安。"
+          "caption": "小兔子和小水獭在桥边互相说晚安。"
         },
         {
           "img": "assets/books/roots/p10.webp",
-          "caption": "小刺猬蜷成一个小球，做起了甜甜的梦。"
+          "caption": "小刺猬蜷在树叶和花丛里，安静地休息。"
         },
         {
           "img": "assets/books/roots/p11.webp",
-          "caption": "月光下，小乌龟慢慢爬回自己的小窝。"
+          "caption": "小乌龟和小兔子坐在池边，看落叶漂过。"
         },
         {
           "img": "assets/books/roots/p12.webp",
-          "caption": "兔妈妈轻轻吻了吻洞口，小兔子睡得正香。"
+          "caption": "小兔子守在洞口，等月亮慢慢升起来。"
         },
         {
           "img": "assets/books/roots/p13.webp",
-          "caption": "夜晚过去，明天又会有新的小小冒险。"
+          "caption": "小刺猬和小兔子依偎着看月亮，慢慢进入梦乡。"
         }
       ]
     },
@@ -345,27 +345,23 @@
       "pages": [
         {
           "img": "assets/books/covers/tortoise_hare.webp",
-          "caption": "森林里，小兔子跑得飞快，小乌龟爬得很慢。今天，它们要赛跑啦！"
+          "caption": "森林里，小兔子跑得快，小乌龟爬得慢。今天它们要赛跑啦！"
         },
         {
-          "img": "assets/books/covers/tortoise_hare.webp",
-          "caption": "小兔子骄傲地说：「你肯定追不上我！」小乌龟笑了笑，没说话。"
-        },
-        {
-          "img": "assets/books/covers/scene_tortoise.webp",
-          "caption": "哨声一响，小兔子「嗖」地一下跑得没影了。"
+          "img": "assets/books/covers/s2_tortoise.webp",
+          "caption": "小兔子骄傲地指着小乌龟大笑：「你肯定追不上我！」"
         },
         {
           "img": "assets/books/covers/scene_tortoise.webp",
-          "caption": "小乌龟一步一步往前爬，一步也不肯停。"
+          "caption": "哨声一响，兔子跑到大树下睡起觉来，小乌龟却一步一步向前爬。"
         },
         {
-          "img": "assets/books/covers/scene_tortoise.webp",
-          "caption": "小兔子回头一看，心想：「反正它那么慢，我先睡一觉吧。」"
+          "img": "assets/books/covers/s3_tortoise.webp",
+          "caption": "小乌龟快到终点了，小动物们挥着彩旗为它加油！"
         },
         {
-          "img": "assets/books/covers/tortoise_hare.webp",
-          "caption": "等小兔子睡醒，小乌龟已经站上了领奖台。坚持不放弃，真的了不起！"
+          "img": "assets/books/covers/s4_tortoise.webp",
+          "caption": "小乌龟举起奖杯，兔子不好意思地挠挠头：坚持不放弃，真了不起！"
         }
       ]
     },
@@ -382,23 +378,23 @@
       "pages": [
         {
           "img": "assets/books/covers/crow_water.webp",
-          "caption": "一只小乌鸦口渴了，到处找水喝。"
+          "caption": "一只小乌鸦口渴了，在花园里到处找水喝。"
         },
         {
-          "img": "assets/books/covers/crow_water.webp",
-          "caption": "它找到一个大水罐，可是水太少了，嘴巴够不着。"
-        },
-        {
-          "img": "assets/books/covers/scene_crow.webp",
-          "caption": "小乌鸦看见旁边有许多小石子，想出了一个好办法。"
+          "img": "assets/books/covers/s2_crow.webp",
+          "caption": "它找到大水罐，可是水太少，嘴巴怎么也够不着。"
         },
         {
           "img": "assets/books/covers/scene_crow.webp",
-          "caption": "它把小石子一颗一颗放进罐子里。"
+          "caption": "小乌鸦想出好办法，把小石子一颗一颗放进罐子里。"
         },
         {
-          "img": "assets/books/covers/crow_water.webp",
-          "caption": "水慢慢升高了！小乌鸦终于喝到了水，开心地飞走了。"
+          "img": "assets/books/covers/s3_crow.webp",
+          "caption": "水慢慢升高，快要到罐口啦！"
+        },
+        {
+          "img": "assets/books/covers/s4_crow.webp",
+          "caption": "小乌鸦终于喝到了水，拍拍翅膀开心地飞走了。"
         }
       ]
     },
@@ -418,20 +414,20 @@
           "caption": "小马要帮妈妈把麦子送到河对岸。"
         },
         {
-          "img": "assets/books/covers/scene_horse.webp",
-          "caption": "松鼠说：「河水很深，会淹死人的！」"
+          "img": "assets/books/covers/s2_horse.webp",
+          "caption": "小松鼠站在石头上大声说：「河水很深，要小心呀！」"
         },
         {
           "img": "assets/books/covers/scene_horse.webp",
-          "caption": "老牛说：「河水很浅，才到我的小腿呢。」"
+          "caption": "老牛却说：「河水很浅，才到我的小腿呢。」小马决定自己试试。"
         },
         {
-          "img": "assets/books/covers/little_horse.webp",
-          "caption": "妈妈笑着说：「光听别人说不行，自己下河试试吧。」"
+          "img": "assets/books/covers/s3_horse.webp",
+          "caption": "妈妈温柔地鼓励：「光听别人说不行，自己下河试一试吧。」"
         },
         {
-          "img": "assets/books/covers/scene_horse.webp",
-          "caption": "小马小心地走进河里：原来河水既不像松鼠说的那么深，也不像老牛说的那么浅。"
+          "img": "assets/books/covers/s4_horse.webp",
+          "caption": "小马小心地驮着麦子过了河：原来河水不深也不浅，刚好能走过去！"
         }
       ]
     },
@@ -448,23 +444,23 @@
       "pages": [
         {
           "img": "assets/books/covers/pull_turnip.webp",
-          "caption": "老爷爷种了一个大萝卜，萝卜长得又大又甜！"
+          "caption": "老爷爷种了一个又大又甜的萝卜。"
         },
         {
-          "img": "assets/books/covers/pull_turnip.webp",
-          "caption": "老爷爷用力拔呀拔，拔不动。"
-        },
-        {
-          "img": "assets/books/covers/scene_turnip.webp",
-          "caption": "老奶奶来帮忙，小狗来帮忙，小猫也来帮忙。"
+          "img": "assets/books/covers/s2_turnip.webp",
+          "caption": "老爷爷用力拔呀拔，脸都红了，还是拔不动。"
         },
         {
           "img": "assets/books/covers/scene_turnip.webp",
-          "caption": "「嘿哟、嘿哟！」大家一起用力拔。"
+          "caption": "老奶奶、小姑娘、小狗和小猫排成一队来帮忙。"
         },
         {
-          "img": "assets/books/covers/pull_turnip.webp",
-          "caption": "「噗」的一声，大萝卜拔出来啦！一起分享真开心。"
+          "img": "assets/books/covers/s3_turnip.webp",
+          "caption": "「嘿哟、嘿哟！」大家一起使劲，大萝卜的叶子摇啊摇。"
+        },
+        {
+          "img": "assets/books/covers/s4_turnip.webp",
+          "caption": "「噗」的一声拔出来啦！大家围在一起分享萝卜汤，真开心。"
         }
       ]
     },
@@ -484,24 +480,20 @@
           "caption": "猪妈妈让三只小猪各自盖一间小房子。"
         },
         {
-          "img": "assets/books/covers/c_three_pigs.webp",
-          "caption": "老大用稻草，老二用木头，很快就盖好了，跑去玩啦。"
+          "img": "assets/books/covers/s2_pigs.webp",
+          "caption": "老大用稻草、老二用木头，很快盖好就去玩；老三认真砌砖。"
         },
         {
-          "img": "assets/books/covers/s_three_pigs.webp",
-          "caption": "老三一块砖一块砖地砌，累得满头汗，房子又结实又暖和。"
-        },
-        {
-          "img": "assets/books/covers/s_three_pigs.webp",
-          "caption": "大灰狼来了，轻轻一吹，草房子和木房子就倒了。"
+          "img": "assets/books/covers/s3_pigs.webp",
+          "caption": "大灰狼轻轻一吹，草房子和木房子就倒了，两只小猪赶紧跑。"
         },
         {
           "img": "assets/books/covers/s_three_pigs.webp",
           "caption": "三只小猪躲进砖房子，大灰狼怎么吹也吹不动。"
         },
         {
-          "img": "assets/books/covers/c_three_pigs.webp",
-          "caption": "认真做事不偷懒，才能保护自己和家人。"
+          "img": "assets/books/covers/s4_pigs.webp",
+          "caption": "三只小猪在结实的砖房里一起煮汤，安全又暖和。"
         }
       ]
     },
@@ -518,23 +510,23 @@
       "pages": [
         {
           "img": "assets/books/covers/c_ugly_duck.webp",
-          "caption": "鸭妈妈孵出一只灰灰的小鸭，大家叫他「丑小鸭」。"
+          "caption": "鸭妈妈带着小鸭们游泳，灰灰的丑小鸭跟在后面。"
         },
         {
-          "img": "assets/books/covers/c_ugly_duck.webp",
-          "caption": "别的小鸭不爱和他玩，丑小鸭一个人来到池塘边。"
-        },
-        {
-          "img": "assets/books/covers/s_ugly_duck.webp",
-          "caption": "冬天很冷，他藏在芦苇丛里，心里有点难过。"
+          "img": "assets/books/covers/s2_duck.webp",
+          "caption": "丑小鸭独自来到池塘边，望着远处洁白的天鹅。"
         },
         {
           "img": "assets/books/covers/s_ugly_duck.webp",
-          "caption": "春天来了，丑小鸭游到湖上，看见水里的倒影愣住了。"
+          "caption": "冬天来了，雪花飘落，他躲在芦苇丛里静静等待。"
         },
         {
-          "img": "assets/books/covers/s_ugly_duck.webp",
-          "caption": "原来他已经长成一只漂亮的大白天鹅啦！"
+          "img": "assets/books/covers/s3_duck.webp",
+          "caption": "春天来了，湖面亮晶晶的，丑小鸭游向白天鹅。"
+        },
+        {
+          "img": "assets/books/covers/s4_duck.webp",
+          "caption": "原来他已经长成一只漂亮的大白天鹅，和朋友们友好地打招呼。"
         }
       ]
     },
@@ -554,20 +546,20 @@
           "caption": "小熊有一罐金黄色的蜂蜜，闻起来甜甜的。"
         },
         {
-          "img": "assets/books/covers/s_honey_bear.webp",
-          "caption": "小兔子路过，肚子咕咕叫，小熊分给她一小勺。"
+          "img": "assets/books/covers/s2_bear.webp",
+          "caption": "他舀起一勺尝了尝，甜得眼睛都眯起来啦。"
         },
         {
           "img": "assets/books/covers/s_honey_bear.webp",
-          "caption": "小蜜蜂飞来，小熊也留了一点点给它。"
+          "caption": "小熊把蜂蜜分给小兔子和小蜜蜂，大家一起在草地上野餐。"
         },
         {
-          "img": "assets/books/covers/s_honey_bear.webp",
-          "caption": "大家一起在草地上野餐，蜂蜜好像更甜了。"
+          "img": "assets/books/covers/s3_bear.webp",
+          "caption": "小兔子送给他一朵小花，说：「谢谢你，真甜！」"
         },
         {
-          "img": "assets/books/covers/c_honey_bear.webp",
-          "caption": "原来好东西分给朋友，快乐会变得更多！"
+          "img": "assets/books/covers/s4_bear.webp",
+          "caption": "夕阳下小熊抱着空罐子和朋友挥手：分享让快乐变更多。"
         }
       ]
     },
@@ -577,7 +569,7 @@
       "subtitle": "一颗种子的成长",
       "zh": true,
       "age": "3-5岁",
-      "kind": "中文科普",
+      "kind": "中文故事",
       "colorable": false,
       "custom": true,
       "source": "原创自然科普故事 · 本工作台插画",
@@ -587,20 +579,20 @@
           "caption": "风一吹，小种子撑着白白的小伞出发啦。"
         },
         {
-          "img": "assets/books/covers/c_seed.webp",
-          "caption": "它飞过山坡，飞过小河，落在软软的泥土里。"
+          "img": "assets/books/covers/s2_seed.webp",
+          "caption": "它飞过山坡和小河，落在软软的泥土里。"
         },
         {
           "img": "assets/books/covers/s_seed.webp",
-          "caption": "太阳暖暖照，雨水轻轻下，小种子睡醒了。"
+          "caption": "太阳暖暖照，雨水轻轻下，小种子冒出两片嫩芽。"
         },
         {
-          "img": "assets/books/covers/s_seed.webp",
-          "caption": "冒出两片嫩绿的小叶子，慢慢长高啦。"
+          "img": "assets/books/covers/s3_seed.webp",
+          "caption": "嫩芽慢慢长高，长出了大叶子和一朵小花苞。"
         },
         {
-          "img": "assets/books/covers/s_seed.webp",
-          "caption": "到了春天，小种子开出一朵金黄色的小花！"
+          "img": "assets/books/covers/s4_seed.webp",
+          "caption": "金黄色的小花开放了，蝴蝶飞来陪它一起玩！"
         }
       ]
     }
