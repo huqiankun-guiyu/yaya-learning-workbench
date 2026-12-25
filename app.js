@@ -1,0 +1,836 @@
+/* 芽芽学习工作台 · 交互逻辑（纯本地静态运行，数据存 localStorage，可导出到 数据/） */
+(function () {
+  "use strict";
+  const D = window.WORKBENCH_DATA || {};
+  const KEY = "kid_workbench_state_v1";
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  const shuffle = a => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
+  const dayKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  const dayOffset = n => { const d = new Date(); d.setDate(d.getDate() + n); return dayKey(d); };
+
+  const ICON = {
+    home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>',
+    chars: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 8h8M12 8v9M8.5 17h7"/></svg>',
+    math: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h6M7 4v6M14 6h6M15 16h6M18 13v6M4 15h5l-5 5h5"/></svg>',
+    english: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18 9 5l6 13M5.2 14h7.6"/><path d="M15 18l3-8 3 8M16 15.5h4"/></svg>',
+    focus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2"/></svg>',
+    books: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 0 4 22z"/><path d="M4 18.5A2.5 2.5 0 0 1 6.5 16H20"/></svg>',
+    parent: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18M6 20V10M11 20V5M16 20v-7M21 20v-4"/></svg>',
+    star: '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="m12 2 3.1 6.3 7 1-5 4.9 1.2 6.9L12 17.8 5.7 21.1l1.2-6.9-5-4.9 7-1L12 2Z"/></svg>',
+    sound: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4zM15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>',
+    mute: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4zM16 9l5 6M21 9l-5 6"/></svg>',
+    voice: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',
+    noviceice: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M4 4l16 16"/></svg>',
+    speaker: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4zM15.5 8.5a5 5 0 0 1 0 7"/></svg>',
+    tree: '<svg viewBox="0 0 32 32"><circle cx="16" cy="12" r="9" fill="#7E9E82"/><circle cx="11" cy="15" r="6" fill="#A8C4A4"/><path d="M16 21v8" stroke="#4F6E57" stroke-width="3" stroke-linecap="round"/></svg>',
+    flower: '<svg viewBox="0 0 32 32"><circle cx="16" cy="10" r="5" fill="#DDA094"/><circle cx="22" cy="15" r="5" fill="#E9B87D"/><circle cx="19" cy="22" r="5" fill="#DDA094"/><circle cx="12" cy="22" r="5" fill="#E9B87D"/><circle cx="9" cy="15" r="5" fill="#DDA094"/><circle cx="16" cy="16" r="4.5" fill="#F2DFA6"/></svg>',
+  };
+  const SHAPES = {
+    "圆形": '<svg class="obj" viewBox="0 0 60 60"><circle cx="30" cy="30" r="22" fill="#E9B87D" stroke="#C99655" stroke-width="2"/></svg>',
+    "方形": '<svg class="obj" viewBox="0 0 60 60"><rect x="9" y="9" width="42" height="42" rx="6" fill="#8EB7C4" stroke="#5D8B99" stroke-width="2"/></svg>',
+    "三角形": '<svg class="obj" viewBox="0 0 60 60"><path d="M30 8 54 50H6Z" fill="#A8C4A4" stroke="#5D8461" stroke-width="2" stroke-linejoin="round"/></svg>',
+    "星形": '<svg class="obj" viewBox="0 0 60 60"><path d="m30 6 7 15 16 2-12 11 3 16-14-8-14 8 3-16L7 23l16-2Z" fill="#DDA094" stroke="#B87B6E" stroke-width="2" stroke-linejoin="round"/></svg>',
+    "爱心": '<svg class="obj" viewBox="0 0 60 60"><path d="M30 51S8 37 8 22a11 11 0 0 1 22-4 11 11 0 0 1 22 4c0 15-22 29-22 29Z" fill="#E2A9A0" stroke="#B87B6E" stroke-width="2"/></svg>',
+    "月亮": '<svg class="obj" viewBox="0 0 60 60"><path d="M40 10a22 22 0 1 0 10 36A18 18 0 0 1 40 10Z" fill="#F2DFA6" stroke="#C7AC68" stroke-width="2"/></svg>',
+  };
+  const SHAPE_KEYS = Object.keys(SHAPES);
+  const FRUITS = [
+    '<svg class="obj" viewBox="0 0 60 60"><circle cx="30" cy="34" r="17" fill="#E2907E" stroke="#B86D5C" stroke-width="2"/><path d="M30 17c0-5 4-9 8-9" stroke="#4F6E57" stroke-width="3" stroke-linecap="round"/><ellipse cx="38" cy="13" rx="6" ry="3" fill="#7E9E82" transform="rotate(-25 38 13)"/></svg>',
+    '<svg class="obj" viewBox="0 0 60 60"><circle cx="30" cy="32" r="18" fill="#F2DFA6" stroke="#C7AC68" stroke-width="2"/><path d="M30 14c0-5 3-8 7-9" stroke="#4F6E57" stroke-width="3" stroke-linecap="round"/></svg>',
+    '<svg class="obj" viewBox="0 0 60 60"><path d="M20 48c-7-6-8-18 0-25 6-5 14-5 20 0 8 7 7 19 0 25-6 5-14 5-20 0Z" fill="#A8C4A4" stroke="#5D8461" stroke-width="2"/><path d="M30 23V12" stroke="#4F6E57" stroke-width="3" stroke-linecap="round"/></svg>',
+  ];
+  const NAV = [
+    ["home", "今日任务", ICON.home], ["chars", "识字乐园", ICON.chars],
+    ["math", "数学游戏", ICON.math], ["english", "英语启蒙", ICON.english],
+    ["focus", "专注力小屋", ICON.focus], ["books", "绘本与故事", ICON.books],
+    ["parent", "家长中心", ICON.parent],
+  ];
+  const MODULE_COLORS = {
+    "识字": ["var(--sage-soft)", "var(--sage-dark)"], "数学": ["var(--sky-soft)", "#3D6573"],
+    "英语": ["var(--apricot-soft)", "#8A5F26"], "专注": ["var(--clay-soft)", "#9E5E50"],
+    "阅读": ["var(--butter-soft)", "#8A6F2E"], "习惯": ["var(--sage-soft)", "var(--sage-dark)"],
+    "游戏": ["var(--sky-soft)", "#3D6573"],
+  };
+  const PRAISE = ["真棒！", "太厉害啦！", "答对咯！", "小脑袋转得快！", "给你点个赞！", "继续加油！"];
+
+  /* ---------- 状态 ---------- */
+  function defaultState() {
+    return {
+      version: 1, activeChildId: "c1",
+      children: [
+        { id: "c1", name: "哥哥", age: 6, avatar: "tree", color: "var(--sage-soft)" },
+        { id: "c2", name: "妹妹", age: 4, avatar: "flower", color: "var(--clay-soft)" },
+      ],
+      progress: {},
+      settings: { sound: true, voice: true, eyeMinutes: 15, dailyGoal: 30 },
+    };
+  }
+  function emptyProgress() {
+    return { stars: 0, days: {}, streak: 0, lastDate: "", learnedChars: [], learnedWords: [], stats: {}, badges: [] };
+  }
+  function load() {
+    try {
+      const raw = localStorage.getItem(KEY);
+      if (raw) {
+        const s = JSON.parse(raw);
+        if (s && s.children && s.children.length) {
+          s.settings = { ...defaultState().settings, ...(s.settings || {}) };
+          s.progress = s.progress || {};
+          s.children.forEach(c => { if (!s.progress[c.id]) s.progress[c.id] = emptyProgress(); });
+          return s;
+        }
+      }
+    } catch (e) { console.warn("读取本地进度失败", e); }
+    const s = defaultState();
+    s.children.forEach(c => s.progress[c.id] = emptyProgress());
+    return s;
+  }
+  let state = load();
+  let view = "home", tab = {};
+  let eyeLeft = state.settings.eyeMinutes * 60, eyeInterval = null, eyeRunning = false;
+  let audioCtx = null;
+
+  const child = () => state.children.find(c => c.id === state.activeChildId) || state.children[0];
+  const prog = () => { const id = child().id; if (!state.progress[id]) state.progress[id] = emptyProgress(); return state.progress[id]; };
+  const today = () => {
+    const p = prog(), k = dayKey();
+    if (!p.days[k]) p.days[k] = { tasks: {}, stars: 0, chars: [], words: [] };
+    return p.days[k];
+  };
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { console.warn(e); } };
+  const activeTasks = () => (D.tasks || []).filter(t => parseInt(t["建议年龄"], 10) <= child().age);
+
+  /* ---------- 反馈与声音 ---------- */
+  function chime(ok = true) {
+    if (!state.settings.sound) return;
+    try {
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      const notes = ok ? [523.25, 659.25, 783.99] : [392, 349.23];
+      notes.forEach((f, i) => {
+        const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.type = "sine"; o.frequency.value = f;
+        g.gain.setValueAtTime(0.0001, audioCtx.currentTime + i * 0.09);
+        g.gain.exponentialRampToValueAtTime(0.08, audioCtx.currentTime + i * 0.09 + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + i * 0.09 + 0.32);
+        o.connect(g); g.connect(audioCtx.destination);
+        o.start(audioCtx.currentTime + i * 0.09); o.stop(audioCtx.currentTime + i * 0.09 + 0.34);
+      });
+    } catch (e) { /* 浏览器不支持时静默 */ }
+  }
+  function speak(text, lang = "zh-CN") {
+    if (!state.settings.voice) return;
+    if (!("speechSynthesis" in window)) { toast("当前浏览器不支持朗读"); return; }
+    try {
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(String(text));
+      u.lang = lang; u.rate = lang === "en-US" ? 0.82 : 0.88; u.pitch = 1.08;
+      speechSynthesis.speak(u);
+    } catch (e) { /* 忽略 */ }
+  }
+  let toastTimer;
+  function toast(msg) {
+    const el = $("#toast"); el.textContent = msg; el.classList.add("show");
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove("show"), 2200);
+  }
+  function flyStars(n = 3) {
+    const box = $("#starBurst");
+    for (let i = 0; i < n; i++) {
+      const s = document.createElement("span");
+      s.className = "fly-star"; s.textContent = "★";
+      s.style.left = (window.innerWidth / 2 + (Math.random() - 0.5) * 160) + "px";
+      s.style.top = (window.innerHeight * 0.58 + (Math.random() - 0.5) * 40) + "px";
+      s.style.animationDelay = (i * 0.07) + "s";
+      box.appendChild(s); setTimeout(() => s.remove(), 1400);
+    }
+  }
+  function award(stars, msg) {
+    const p = prog(), k = dayKey(), d = p.days[k] || (p.days[k] = { tasks: {}, stars: 0, chars: [], words: [] });
+    p.stars += stars; d.stars = (d.stars || 0) + stars;
+    if (p.lastDate !== k) {
+      p.streak = p.lastDate === dayOffset(-1) ? p.streak + 1 : 1;
+      p.lastDate = k;
+    }
+    checkBadges(); save(); refreshChrome(); chime(true); flyStars(Math.min(stars, 5));
+    if (msg) toast(msg + `  +${stars}★`);
+  }
+  function recordTask(id, stars) {
+    const p = prog(), k = dayKey(), d = p.days[k] || (p.days[k] = { tasks: {}, stars: 0, chars: [], words: [] });
+    if (d.tasks[id]) return false;
+    d.tasks[id] = true;
+    award(stars, "任务完成！");
+    return true;
+  }
+  function bumpStat(key, n = 1) {
+    const p = prog(); p.stats[key] = (p.stats[key] || 0) + n; checkBadges(); save();
+  }
+  function checkBadges() {
+    const p = prog(), has = new Set(p.badges || []);
+    const add = id => { if (!has.has(id)) { has.add(id); p.badges.push(id); } };
+    const days = Object.keys(p.days).length;
+    if (days >= 1) add("B01");
+    if (p.streak >= 3) add("B02");
+    if (p.streak >= 7) add("B03");
+    if ((p.stats.chars || 0) + (p.stats.charQuizOk || 0) >= 30) add("B04");
+    if ((p.stats.mathOk || 0) >= 20) add("B05");
+    if ((p.stats.enOk || 0) >= 15) add("B06");
+    if ((p.stats.memWin || 0) >= 3) add("B07");
+    if ((p.stats.schulteWin || 0) >= 3) add("B08");
+    if ((p.stats.read || 0) >= 5) add("B09");
+    if (p.stars >= 100) add("B10");
+  }
+
+  /* ---------- 外框 ---------- */
+  function refreshChrome() {
+    const c = child(), p = prog(), t = today(), h = new Date().getHours();
+    $("#greeting").innerHTML = `${esc(c.name)}，${h < 11 ? "早上好" : h < 14 ? "中午好" : h < 18 ? "下午好" : "晚上好"}！<small>今天已完成 ${Object.keys(t.tasks || {}).length} / ${activeTasks().length} 个小任务</small>`;
+    $("#starCount").textContent = p.stars;
+    $("#kidSwitch").innerHTML = state.children.map(k => `
+      <button class="kid-card ${k.id === c.id ? "active" : ""}" data-child="${k.id}">
+        <span class="kid-avatar" style="background:${k.color}">${ICON[k.avatar] || ICON.tree}</span>
+        <span><span class="kid-name">${esc(k.name)}</span><span class="kid-meta">${k.age} 岁 · ${k.age >= 5 ? "小树班" : "小芽班"} · ${state.progress[k.id]?.stars || 0}★</span></span>
+      </button>`).join("") + `<button class="kid-add" data-act="add-child">＋ 添加孩子</button>`;
+    $("#nav").innerHTML = NAV.map(([id, label, icon]) =>
+      `<button class="nav-item ${view === id ? "active" : ""}" data-view="${id}">${icon}<span>${label}</span></button>`).join("");
+    const s = state.settings;
+    $("#soundBtn").innerHTML = s.sound ? ICON.sound : ICON.mute;
+    $("#soundBtn").classList.toggle("off", !s.sound);
+    $("#voiceBtn").innerHTML = s.voice ? ICON.voice : ICON.novoice;
+    $("#voiceBtn").classList.toggle("off", !s.voice);
+    $("#eyeTimerText").textContent = fmtTime(eyeLeft);
+    $("#eyeTimerBtn").classList.toggle("running", eyeRunning);
+  }
+  function fmtTime(s) { return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`; }
+  function setView(v) { view = v; $("#sidebar").classList.remove("open"); render(); window.scrollTo({ top: 0, behavior: "smooth" }); }
+  function head(eyebrow, title, desc, right = "") {
+    return `<div class="view-head"><div><div class="eyebrow">${eyebrow}</div><h1 class="view-title">${title}</h1><p class="view-desc">${desc}</p></div>${right}</div>`;
+  }
+  function tabsHtml(items, key) {
+    return `<div class="tabs">${items.map(([id, label]) =>
+      `<button class="tab ${(tab[key] || items[0][0]) === id ? "active" : ""}" data-tab="${key}" data-val="${id}">${label}</button>`).join("")}</div>`;
+  }
+
+  /* ---------- 首页 ---------- */
+  function renderHome() {
+    const c = child(), p = prog(), t = today(), done = Object.keys(t.tasks || {}).length, total = activeTasks().length;
+    const week = Array.from({ length: 7 }, (_, i) => {
+      const k = dayOffset(i - 6), d = p.days[k];
+      const has = d && ((d.stars || 0) > 0 || Object.keys(d.tasks || {}).length > 0);
+      const dt = new Date(k + "T00:00:00"), wd = "日一二三四五六"[dt.getDay()];
+      return `<div class="day-pill ${has ? "done" : ""}"><div class="d">周${wd} ${dt.getMonth() + 1}/${dt.getDate()}</div><div class="s">${has ? "★" : "·"}</div><div class="d">${has ? (d.stars || 0) + "星" : "未打卡"}</div></div>`;
+    }).join("");
+    const tip = pick((D.eyeSafety || []).filter(x => x["类别"] === "护眼") || []);
+    return `
+      <div class="hero">
+        <div class="hero-main">
+          <div class="eyebrow">${c.age} 岁 · ${c.age >= 5 ? "小树班" : "小芽班"}</div>
+          <h2>${esc(c.name)}，今天想先玩哪一个？</h2>
+          <p>每天 15–20 分钟，认字、数数、听英文、玩记忆卡片，攒星星换徽章。学完记得站起来远眺，让眼睛歇一歇。</p>
+          <div class="btn-row" style="margin-top:20px">
+            <button class="btn primary lg" data-act="quick-start">开始今日第一项 ${ICON.home}</button>
+            <button class="btn soft lg" data-view="parent">家长报告</button>
+          </div>
+          <div class="hero-deco" aria-hidden="true"><svg viewBox="0 0 180 130" width="170" height="120"><circle cx="132" cy="42" r="24" fill="#F2DFA6"/><path d="M20 110c20-40 55-55 95-45 20 5 35 20 45 45Z" fill="#D6E4D2"/><path d="M60 110c12-30 40-40 72-28Z" fill="#C1D7BC"/></svg></div>
+        </div>
+        <div class="hero-side">
+          <div class="stat-card"><div><div class="stat-num">${done}/${total}</div><div class="stat-label">今日任务完成</div></div><div class="stat-icon" style="background:var(--sage-soft);color:var(--sage-dark)">${ICON.home}</div></div>
+          <div class="stat-card"><div><div class="stat-num">${p.streak || 0} 天</div><div class="stat-label">连续打卡 · 共 ${p.stars} ★</div></div><div class="stat-icon" style="background:var(--apricot-soft);color:#A7742E">${ICON.star}</div></div>
+        </div>
+      </div>
+
+      <div class="section-title">今日小任务 <small>按 ${c.age} 岁自动安排，点开就能玩</small></div>
+      <div class="grid grid-4">${activeTasks().map(tk => {
+        const [bg, fg] = MODULE_COLORS[tk["模块"]] || ["var(--paper-3)", "var(--ink)"];
+        const isDone = !!(t.tasks || {})[tk["任务ID"]];
+        return `<div class="card task-card">
+          <div class="task-top"><div class="task-icon" style="background:${bg};color:${fg}">${ICON[taskIcon(tk["模块"])]}</div>
+            <div><div class="task-title">${esc(tk["标题"])}</div><div class="chip" style="margin-top:4px">${esc(tk["模块"])}</div></div></div>
+          <div class="task-sub">${esc(tk["说明"])}</div>
+          <div class="task-foot"><span class="chip star">★ ${tk["星星"]} · ${tk["时长分钟"]}分钟</span>
+            ${isDone ? `<span class="chip done">✓ 已完成</span>` : `<button class="btn primary sm" data-open-task="${tk["模块"]}">去玩</button>`}</div>
+        </div>`;
+      }).join("")}</div>
+
+      <div class="section-title">最近 7 天打卡 <small>每天一点点，就是大进步</small></div>
+      <div class="week-strip">${week}</div>
+
+      <div class="section-title">星星徽章墙 <small>已解锁 ${(p.badges || []).length} / ${(D.badges || []).length}</small></div>
+      <div class="badge-grid">${(D.badges || []).map(b => {
+        const on = (p.badges || []).includes(b["徽章ID"]);
+        return `<div class="badge ${on ? "on" : ""}"><span style="color:${on ? "#C99655" : "#A8A69E"}">${ICON.star}</span>
+          <div class="bn">${esc(b["名称"])}</div><div class="bd">${esc(b["含义"])}</div></div>`;
+      }).join("")}</div>
+
+      <div class="section-title">今天的护眼小贴士</div>
+      <div class="card" style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">
+        <div class="task-icon" style="background:var(--sky-soft);color:#3D6573">${ICON.focus}</div>
+        <div class="grow" style="flex:1;min-width:220px"><div class="t" style="font-weight:900">${esc(tip?.["条目"] || "远眺 20 秒")}</div><div class="d" style="font-size:12px;color:var(--ink-2);margin-top:4px">${esc(tip?.["要点"] || "")} · 来源：${esc(tip?.["来源"] || "")}</div></div>
+      </div>`;
+  }
+  function taskIcon(m) { return ({ "识字": "chars", "数学": "math", "英语": "english", "专注": "focus", "阅读": "books", "习惯": "home", "游戏": "focus" })[m] || "star"; }
+
+  /* ---------- 识字乐园 ---------- */
+  const charPool = () => (D.chars || []).filter(x => parseInt(x["起始年龄"], 10) <= child().age);
+  let charIdx = 0, quizChars = null, quizOk = 0, quizTotal = 0;
+  let pairCards = [], pairOpen = [], pairMatched = [], pairMoves = 0, pairLock = false;
+
+  function renderChars() {
+    const t = tab.chars || "card", pool = charPool();
+    let inner = "";
+    if (t === "card") {
+      const item = pool[charIdx % pool.length], c = item["汉字"], learned = (today().chars || []).includes(c);
+      inner = `<div class="stage">
+        <div class="stage-head"><span class="chip sage">${esc(item["类别"])} · 第 ${charIdx % pool.length + 1}/${pool.length} 张</span>
+          <button class="btn sky sm" data-act="speak" data-text="${esc(c)}" data-lang="zh-CN">${ICON.speaker} 听读音</button></div>
+        <div class="pinyin">${esc(item["拼音"])}</div><div class="hanzi">${esc(c)}</div>
+        <div class="word-line">组词：${esc(item["组词"])}</div>
+        <div class="btn-row" style="justify-content:center;margin-top:18px">
+          <button class="btn" data-act="char-prev">← 上一个</button>
+          <button class="btn ${learned ? "soft" : "warm"}" data-act="char-learn" data-char="${esc(c)}">${learned ? "✓ 今天认识过了" : "我认识了 +1★"}</button>
+          <button class="btn primary" data-act="char-next">下一个 →</button>
+        </div>
+      </div>`;
+    } else if (t === "quiz") {
+      if (!quizChars) newCharQuiz();
+      const q = quizChars, target = q.target, opts = q.opts;
+      inner = `<div class="stage">
+        <div class="stage-head"><span class="chip sage">听音选字 · 已答对 ${quizOk} / ${quizTotal}</span>
+          <button class="btn primary sm" data-act="char-quiz-say">${ICON.speaker} 再听一遍</button></div>
+        <p style="font-size:15px;color:var(--ink-2)">听一听，点出正确的汉字（也可以看拼音提示）</p>
+        <div class="pinyin" style="font-size:22px;margin:8px 0">${esc(target["拼音"])}</div>
+        <div class="options">${opts.map(o => `<button class="opt" data-char-ans="${esc(o["汉字"])}" data-target="${esc(target["汉字"])}">${esc(o["汉字"])}</button>`).join("")}</div>
+        <div class="feedback" id="feedback"></div>
+      </div>`;
+    } else {
+      if (!pairCards.length) newCharPairs();
+      inner = `<div class="stage">
+        <div class="stage-head"><span class="chip sage">翻卡配对 · 已翻 ${pairMoves} 次</span>
+          <button class="btn sm" data-act="pair-reset">重新洗牌</button></div>
+        <p style="font-size:14px;color:var(--ink-2)">把汉字和它的组词配成一对</p>
+        <div class="memory-grid" style="grid-template-columns:repeat(3,minmax(0,1fr))">${pairCards.map((p, i) => {
+          const open = pairOpen.includes(i) || pairMatched.includes(p.pair);
+          return `<button class="mem-card ${open ? "open" : ""} ${open && pairMatched.includes(p.pair) ? "matched" : ""}" data-pair="${i}" style="${open ? "font-size:26px" : ""}">${open ? esc(p.text) : "?"}</button>`;
+        }).join("")}</div>
+        <div class="feedback" id="feedback">${pairMatched.length >= 3 ? "全部配对成功，太棒啦！" : ""}</div>
+      </div>`;
+    }
+    return head("识字乐园", "汉字宝宝来啦", "从开源高频字表挑选适合 3–6 岁的生活常用字，点喇叭听标准读音") +
+      tabsHtml([["card", "学字卡"], ["quiz", "听音选字"], ["pair", "翻卡配对"]], "chars") + inner;
+  }
+  function newCharQuiz() {
+    const pool = charPool(), target = pick(pool), others = shuffle(pool.filter(x => x["汉字"] !== target["汉字"])).slice(0, 2);
+    quizChars = { target, opts: shuffle([target, ...others]) }; quizTotal++;
+  }
+  function newCharPairs() {
+    const items = shuffle(charPool()).slice(0, 3);
+    pairCards = shuffle([...items.map((x, i) => ({ pair: i, text: x["汉字"] })), ...items.map((x, i) => ({ pair: i, text: x["组词"] }))]);
+    pairOpen = []; pairMatched = []; pairMoves = 0; pairLock = false;
+  }
+
+  /* ---------- 数学游戏 ---------- */
+  let mathMode = "count", mathQ = null, mathCorrect = 0, mathRound = 0;
+  const maxN = () => child().age >= 5 ? 10 : 5;
+  function newMathQ(mode = mathMode) {
+    mathMode = mode; mathRound++;
+    const N = maxN();
+    if (mode === "count") {
+      const n = 1 + Math.floor(Math.random() * N);
+      const opts = shuffle([n, Math.max(1, n - 1), Math.min(N + 2, n + 1)].filter((v, i, a) => a.indexOf(v) === i));
+      while (opts.length < 3) { const v = 1 + Math.floor(Math.random() * (N + 2)); if (!opts.includes(v)) opts.push(v); }
+      return { type: "count", n, opts, fruit: pick(FRUITS) };
+    }
+    if (mode === "compare") {
+      let a, b;
+      if (child().age < 5) { a = 1 + Math.floor(Math.random() * 5); b = 1 + Math.floor(Math.random() * 5); }
+      else { a = 1 + Math.floor(Math.random() * N); b = 1 + Math.floor(Math.random() * N); }
+      return { type: "compare", a, b, sign: a > b ? ">" : a < b ? "<" : "=", fruit: pick(FRUITS) };
+    }
+    if (mode === "calc") {
+      const add = Math.random() > .45, limit = child().age >= 5 ? 10 : 5;
+      let a, b, ans;
+      if (add) { a = Math.floor(Math.random() * limit) + 1; b = Math.floor(Math.random() * (limit - a)) + 1; ans = a + b; }
+      else { a = Math.floor(Math.random() * limit) + 2; b = Math.floor(Math.random() * (a - 1)) + 1; ans = a - b; }
+      const set = new Set([ans]); while (set.size < 3) set.add(Math.max(0, ans + Math.floor(Math.random() * 5) - 2));
+      return { type: "calc", a, b, add, ans, opts: shuffle([...set]) };
+    }
+    if (mode === "shape") {
+      const target = pick(SHAPE_KEYS), others = shuffle(SHAPE_KEYS.filter(s => s !== target)).slice(0, 2);
+      return { type: "shape", target, opts: shuffle([target, ...others]) };
+    }
+    const c1 = pick(SHAPE_KEYS), c2 = pick(SHAPE_KEYS.filter(s => s !== c1));
+    const seq = child().age >= 5 ? [c1, c1, c2, c1, c1, c2] : [c1, c2, c1, c2, c1, c2];
+    return { type: "pattern", pattern: seq.slice(0, 5), ans: seq[5], opts: shuffle([c1, c2]) };
+  }
+  function renderMath() {
+    const mode = tab.math || "count";
+    if (!mathQ || mathQ.type !== mode) mathQ = newMathQ(mode);
+    const q = mathQ;
+    let body = "";
+    if (q.type === "count") {
+      body = `<p style="color:var(--ink-2)">数一数，有几个？</p><div class="objects-row">${Array.from({ length: q.n }, () => q.fruit).join("")}</div>
+        <div class="count-input">${q.opts.map(o => `<button class="btn lg" style="min-width:76px" data-math-ans="${o}">${o}</button>`).join("")}</div>`;
+    } else if (q.type === "compare") {
+      body = `<p style="color:var(--ink-2)">哪边多？点一点正确的符号</p>
+        <div class="objects-row" style="gap:40px">
+          <div><div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:center;width:160px">${Array.from({ length: q.a }, () => q.fruit).join("")}</div><div style="font-weight:900;font-size:24px">${q.a}</div></div>
+          <span style="font-size:38px;font-weight:900;color:var(--sage-dark)">?</span>
+          <div><div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:center;width:160px">${Array.from({ length: q.b }, () => q.fruit).join("")}</div><div style="font-weight:900;font-size:24px">${q.b}</div></div>
+        </div>
+        <div class="btn-row" style="justify-content:center">${["<", "=", ">"].map(s => `<button class="btn lg" style="min-width:74px;font-size:28px" data-math-ans="${s}">${s}</button>`).join("")}</div>`;
+    } else if (q.type === "calc") {
+      body = `<p style="color:var(--ink-2)">算一算，答案是几？</p>
+        <div class="math-large" style="margin:22px 0">${q.a} ${q.add ? "+" : "−"} ${q.b} = ?</div>
+        <div class="count-input">${q.opts.map(o => `<button class="btn lg" style="min-width:76px" data-math-ans="${o}">${o}</button>`).join("")}</div>`;
+    } else if (q.type === "shape") {
+      body = `<p style="color:var(--ink-2)">找出「${q.target}」</p>
+        <div class="options">${q.opts.map(s => `<button class="opt" data-math-ans="${s}">${SHAPES[s]}</button>`).join("")}</div>`;
+    } else {
+      body = `<p style="color:var(--ink-2)">看规律，下一个是什么形状？</p>
+        <div class="objects-row">${q.pattern.map(s => SHAPES[s]).join("")}<span style="font-size:42px;font-weight:900;color:var(--sage-dark)">?</span></div>
+        <div class="count-input">${q.opts.map(s => `<button class="btn lg" data-math-ans="${s}">${SHAPES[s]} <span style="font-size:13px">${s}</span></button>`).join("")}</div>`;
+    }
+    return head("数学游戏", "数字和图形真好玩", `${child().name} 当前难度：${child().age >= 5 ? "10 以内" : "5 以内"}，答对自动升级星星`) +
+      tabsHtml([["count", "数一数"], ["compare", "比大小"], ["calc", "算一算"], ["shape", "图形屋"], ["pattern", "找规律"]], "math") +
+      `<div class="stage"><div class="stage-head"><span class="chip sage">本轮答对 ${mathCorrect} 题</span>
+        <span class="chip">第 ${mathRound} 题</span></div>${body}<div class="feedback" id="feedback"></div></div>`;
+  }
+
+  /* ---------- 英语启蒙 ---------- */
+  const enPool = () => (D.english || []).filter(x => parseInt(x["起始年龄"], 10) <= child().age);
+  let enIdx = 0, enQuiz = null, enOk = 0, enTotal = 0, letterSel = null;
+  function newEnQuiz() {
+    const pool = enPool(), target = pick(pool), others = shuffle(pool.filter(x => x["单词"] !== target["单词"])).slice(0, 2);
+    enQuiz = { target, opts: shuffle([target, ...others]) }; enTotal++;
+  }
+  function renderEnglish() {
+    const t = tab.english || "card";
+    let inner = "";
+    if (t === "card") {
+      const item = enPool()[enIdx % enPool().length], w = item["单词"], learned = (today().words || []).includes(w);
+      inner = `<div class="stage">
+        <div class="stage-head"><span class="chip sage">${esc(item["类别"])} · 第 ${enIdx % enPool().length + 1}/${enPool().length} 张</span>
+          <button class="btn sky sm" data-act="speak" data-text="${esc(w)}" data-lang="en-US">${ICON.speaker} 听发音</button></div>
+        <div class="english-word">${esc(w)}</div><div class="english-zh">${esc(item["中文"])}</div>
+        <div class="btn-row" style="justify-content:center;margin-top:20px">
+          <button class="btn" data-act="en-prev">← 上一个</button>
+          <button class="btn ${learned ? "soft" : "warm"}" data-act="en-learn" data-word="${esc(w)}">${learned ? "✓ 今天跟读过了" : "我会跟读啦 +1★"}</button>
+          <button class="btn primary" data-act="en-next">下一个 →</button>
+        </div></div>`;
+    } else if (t === "quiz") {
+      if (!enQuiz) newEnQuiz();
+      const q = enQuiz;
+      inner = `<div class="stage">
+        <div class="stage-head"><span class="chip sage">听音选词 · 已答对 ${enOk} / ${enTotal}</span>
+          <button class="btn primary sm" data-act="en-quiz-say">${ICON.speaker} 再听一遍</button></div>
+        <p style="color:var(--ink-2)">听英文单词，选出对应的中文意思</p>
+        <div class="pinyin" style="font-size:22px;margin:14px 0">点「再听一遍」，听听是哪个单词</div>
+        <div class="options">${q.opts.map(o => `<button class="opt small" data-en-ans="${esc(o["单词"])}" data-target="${esc(q.target["单词"])}">${esc(o["中文"])}</button>`).join("")}</div>
+        <div class="feedback" id="feedback"></div></div>`;
+    } else {
+      const L = letterSel || (D.letters || [])[0];
+      inner = `<div class="stage">
+        <div class="stage-head"><span class="chip sage">26 个字母 · 字母音 + 例词</span>
+          <button class="btn sky sm" data-act="speak" data-text="${esc(L["字母"])}. ${esc(L["例词"].split(" ")[0])}" data-lang="en-US">${ICON.speaker} 听一听</button></div>
+        <div class="english-word">${esc(L["字母"])} <span style="color:var(--sage-dark);font-size:32px">${esc(L["字母音"])}</span></div>
+        <div class="english-zh">${esc(L["例词"])}</div>
+        <div style="display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin-top:20px;max-width:620px;margin-left:auto;margin-right:auto">
+          ${(D.letters || []).map(x => `<button class="btn sm ${L["字母"] === x["字母"] ? "primary" : ""}" data-letter="${x["字母"]}" style="min-width:40px;padding:7px 10px">${x["字母"]}</button>`).join("")}
+        </div></div>`;
+    }
+    return head("英语启蒙", "磨耳朵，大声跟读", "先听声音再看词，4–6 岁以儿歌、绘本和自然拼读字母音为主，不赶进度") +
+      tabsHtml([["card", "单词卡"], ["quiz", "听音选词"], ["letters", "字母屋"]], "english") + inner;
+  }
+
+  /* ---------- 专注力小屋 ---------- */
+  let memCards = [], memOpen = [], memMatched = [], memMoves = 0, memLock = false;
+  let schulteN = 3, schulteGrid = [], schulteNext = 1, schulteStart = 0;
+  let emotionSel = null;
+  function newMemory() {
+    const keys = shuffle(SHAPE_KEYS).slice(0, 4);
+    memCards = shuffle([...keys, ...keys].map((k, i) => ({ id: i, key: k })));
+    memOpen = []; memMatched = []; memMoves = 0; memLock = false;
+  }
+  function newSchulte() {
+    schulteN = child().age >= 5 ? 4 : 3;
+    schulteGrid = shuffle(Array.from({ length: schulteN * schulteN }, (_, i) => i + 1));
+    schulteNext = 1; schulteStart = Date.now();
+  }
+  function renderFocus() {
+    const t = tab.focus || "memory";
+    let inner = "";
+    if (t === "memory") {
+      if (!memCards.length) newMemory();
+      inner = `<div class="stage"><div class="stage-head"><span class="chip sage">记忆翻牌 · 翻了 ${memMoves} 次</span>
+          <button class="btn sm" data-act="mem-reset">重新开始</button></div>
+        <p style="color:var(--ink-2)">翻开两张一样的图形，把它们配成一对</p>
+        <div class="memory-grid">${memCards.map((c, i) => {
+          const show = memOpen.includes(i) || memMatched.includes(c.key);
+          return `<button class="mem-card ${show ? "open" : ""} ${memMatched.includes(c.key) ? "matched" : ""}" data-mem="${i}">${show ? SHAPES[c.key] : "?"}</button>`;
+        }).join("")}</div>
+        <div class="feedback" id="feedback">${memMatched.length >= 4 ? "全部找到啦，记忆力真棒！" : ""}</div></div>`;
+    } else if (t === "schulte") {
+      if (!schulteGrid.length || schulteN !== (child().age >= 5 ? 4 : 3)) newSchulte();
+      inner = `<div class="stage"><div class="stage-head"><span class="chip sage">舒尔特方格 ${schulteN}×${schulteN}</span>
+          <button class="btn sm" data-act="schulte-reset">重新开始</button></div>
+        <p style="color:var(--ink-2)">按 1 → ${schulteN * schulteN} 的顺序快速点数字，眼睛不要乱跑哦</p>
+        <div class="schulte" style="grid-template-columns:repeat(${schulteN},minmax(0,1fr))">
+          ${schulteGrid.map(n => `<button class="${n < schulteNext ? "hit" : ""}" data-schulte="${n}" ${n < schulteNext ? "disabled" : ""}>${n}</button>`).join("")}
+        </div>
+        <div class="feedback" id="feedback">${schulteNext > schulteN * schulteN ? "全部点完！用了 " + ((Date.now() - schulteStart) / 1000).toFixed(1) + " 秒" : ""}</div></div>`;
+    } else {
+      const em = emotionSel || (D.emotions || [])[0];
+      inner = `<div class="stage">
+        <div class="stage-head"><span class="chip sage">情绪小站 · 认识自己的心情</span>
+          <button class="btn sky sm" data-act="breath">${ICON.focus} 一起深呼吸</button></div>
+        <p style="color:var(--ink-2)">今天心里是什么天气？点一张卡片说说看</p>
+        <div class="btn-row" style="justify-content:center;margin:16px 0">${(D.emotions || []).filter(x => x["类型"] === "情绪").map(x =>
+          `<button class="btn ${em["名称"] === x["名称"] ? "primary" : ""} sm" data-emotion="${esc(x["名称"])}">${esc(x["名称"])}</button>`).join("")}</div>
+        <div class="card" style="max-width:520px;margin:0 auto;text-align:left;background:var(--paper)">
+          <div style="font-size:18px;font-weight:900">${esc(em["名称"])}</div>
+          <div style="font-size:13px;color:var(--ink-2);margin:6px 0 10px">${esc(em["说明"])}</div>
+          <div style="font-size:14px;font-weight:700;color:var(--sage-dark)">可以这样做：${esc(em["应对方法"])}</div>
+        </div></div>`;
+    }
+    return head("专注力小屋", "安静下来，玩出专注力", "记忆翻牌、舒尔特方格和情绪练习，每天几分钟，练眼力也练自控力") +
+      tabsHtml([["memory", "记忆翻牌"], ["schulte", "舒尔特方格"], ["emotion", "情绪小站"]], "focus") + inner;
+  }
+
+  /* ---------- 绘本与故事 ---------- */
+  function renderBooks() {
+    const pdfs = (D.resources || []).filter(r => r["目录"] === "04_绘本与阅读" && r["名称"].toLowerCase().endsWith(".pdf"));
+    const t = tab.books || "read";
+    let inner = "";
+    if (t === "read") {
+      inner = `<div class="grid grid-2">${pdfs.map(r => `
+        <div class="card task-card"><div class="task-top"><div class="task-icon" style="background:var(--butter-soft);color:#8A6F2E">${ICON.books}</div>
+          <div><div class="task-title" style="font-size:14px;word-break:break-all">${esc(r["名称"].replace(/-FKB.*|\.pdf/gi, "").replace(/_/g, " "))}</div>
+          <div class="chip" style="margin-top:4px">开放授权绘本 · ${r["大小KB"]} KB</div></div></div>
+          <div class="task-sub">亲子共读：先看图猜故事，再念给小朋友听，读完问一个「你最喜欢哪一页？」</div>
+          <div class="task-foot"><span class="chip star">★ 5</span>
+            <a class="btn primary sm" href="../${encodeURI(r["路径"])}" target="_blank" rel="noopener">打开绘本</a></div></div>`).join("")}</div>`;
+    } else {
+      const list = (D.poems || []).filter(x => parseInt(x["建议年龄"], 10) <= child().age + 1);
+      inner = `<div class="grid grid-2">${list.map(x => `
+        <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+          <div style="font-size:16px;font-weight:900">${esc(x["标题"])} <span class="tag ${x["类型"] === "古诗" ? "sage" : "sky"}">${esc(x["类型"])}</span></div>
+          <span class="chip">${esc(x["建议年龄"])}</span></div>
+          ${x["内容"] ? `<p style="font-size:14px;line-height:1.9;color:var(--ink);margin:10px 0">${esc(x["内容"])}</p>` : ""}
+          <div style="font-size:12px;color:var(--ink-2);line-height:1.6">亲子玩法：${esc(x["亲子玩法"])}</div>
+          <div class="btn-row" style="margin-top:12px">${x["内容"] ? `<button class="btn sky sm" data-act="speak" data-text="${esc(x["内容"])}" data-lang="zh-CN">${ICON.speaker} 朗读</button>` : ""}</div>
+        </div>`).join("")}</div>`;
+    }
+    return head("绘本与故事", "每天共读十分钟", "本地绘本 PDF 直接打开，古诗可朗读；陪孩子指图、提问，比认字更重要") +
+      tabsHtml([["read", "本地绘本"], ["poems", "古诗与儿歌"]], "books") +
+      `<div class="btn-row" style="margin-bottom:16px"><button class="btn warm" data-act="read-check">✓ 今天亲子共读完成 +5★</button>
+        <a class="btn" href="../04_绘本与阅读/" target="_blank" rel="noopener">打开绘本文件夹</a></div>` + inner;
+  }
+
+  /* ---------- 家长中心 ---------- */
+  let resFilter = "", resDir = "全部";
+  function renderParent() {
+    const s = state.settings;
+    const stats = state.children.map(c => {
+      const p = state.progress[c.id] || emptyProgress(), t = p.days[dayKey()] || { tasks: {}, stars: 0 };
+      return `<div class="card"><div class="task-top"><div class="kid-avatar" style="background:${c.color};width:44px;height:44px">${ICON[c.avatar] || ICON.tree}</div>
+        <div><div class="task-title">${esc(c.name)} · ${c.age} 岁</div><div class="chip" style="margin-top:4px">${p.stars} ★ · 连续 ${p.streak || 0} 天</div></div></div>
+        <div class="list-row" style="margin-top:10px"><div class="grow"><div class="t">今日完成 ${Object.keys(t.tasks || {}).length} 项</div><div class="d">识字 ${p.stats?.chars || 0} · 数学答对 ${p.stats?.mathOk || 0} · 英文答对 ${p.stats?.enOk || 0} · 共读 ${p.stats?.read || 0} 次</div></div></div>
+        <div class="chip sage">徽章 ${(p.badges || []).length} / ${(D.badges || []).length}</div></div>`;
+    }).join("");
+    const dirs = ["全部", ...new Set((D.resources || []).map(r => r["目录"]))];
+    const resources = (D.resources || []).filter(r =>
+      (resDir === "全部" || r["目录"] === resDir) &&
+      (!resFilter || (r["名称"] + r["路径"] + r["来源"]).toLowerCase().includes(resFilter.toLowerCase())));
+    const plan = (D.games || []).slice(0, 7).map((g, i) => {
+      const wk = "一二三四五六日"[i], ageCol = child().age >= 5 ? "5-6岁玩法" : child().age >= 4 ? "4-5岁玩法" : "3-4岁玩法";
+      return `<div class="list-row"><span class="tag sage">周${wk}</span><div class="grow"><div class="t">${esc(g["名称"])} · ${esc(g["能力"])}</div>
+        <div class="d">${esc(g[ageCol])}</div></div><span class="tag">${esc(g["时长"])}</span></div>`;
+    }).join("");
+    return head("家长中心", "进度、护眼与本地资源库", "两个孩子分开记录；所有内容都在 E 盘，可被其他软件直接读写同步") +
+      `<div class="section-title">两个孩子的学习账</div><div class="grid grid-2">${stats}</div>
+      <div class="section-title">本周亲子游戏计划 <small>按当前孩子年龄自动显示对应难度</small></div><div class="card">${plan}</div>
+      <div class="section-title">护眼与互动设置</div>
+      <div class="settings-grid">
+        <div class="setting"><div><div class="t">单次用眼提醒</div><div class="d">建议 3–6 岁单次不超过 15 分钟</div></div>
+          <select class="input" data-setting="eyeMinutes">${[10, 15, 20, 30].map(m => `<option value="${m}" ${s.eyeMinutes === m ? "selected" : ""}>${m} 分钟</option>`).join("")}</select></div>
+        <div class="setting"><div><div class="t">每日屏幕目标</div><div class="d">卫健委科普：3–6 岁每日累计建议 ≤30 分钟</div></div>
+          <select class="input" data-setting="dailyGoal">${[15, 20, 30, 45].map(m => `<option value="${m}" ${s.dailyGoal === m ? "selected" : ""}>${m} 分钟</option>`).join("")}</select></div>
+        <div class="setting"><div><div class="t">柔和提示音</div><div class="d">答对时的轻木琴音</div></div>
+          <button class="btn ${s.sound ? "primary" : ""} sm" data-toggle="sound">${s.sound ? "已开启" : "已关闭"}</button></div>
+        <div class="setting"><div><div class="t">语音朗读</div><div class="d">汉字、拼音、英文单词发音</div></div>
+          <button class="btn ${s.voice ? "primary" : ""} sm" data-toggle="voice">${s.voice ? "已开启" : "已关闭"}</button></div>
+      </div>
+      <div class="section-title">本地资源库 <small>共 ${(D.resources || []).length} 个文件，带来源与 SHA256 校验</small></div>
+      <div class="card">
+        <div class="resource-bar">
+          <input class="input" id="resSearch" placeholder="搜文件名、来源…" value="${esc(resFilter)}" style="flex:1;min-width:180px">
+          <select class="input" id="resDir">${dirs.map(d => `<option ${d === resDir ? "selected" : ""}>${esc(d)}</option>`).join("")}</select>
+          <a class="btn sky sm" href="../" target="_blank" rel="noopener">打开 E:\\幼儿学习工作台</a>
+        </div>
+        ${resources.map(r => `<div class="resource-item"><div style="flex:1;min-width:220px">
+          <div class="rn">${esc(r["名称"])}</div><div class="rm">${esc(r["路径"])} · ${r["大小KB"]} KB · ${esc(r["来源"])} · SHA256 ${r["sha256"].slice(0, 10)}…</div></div>
+          <a class="btn sm" href="../${encodeURI(r["路径"])}" target="_blank" rel="noopener">打开</a></div>`).join("") || `<p style="color:var(--ink-2)">没有匹配文件</p>`}
+      </div>
+      <div class="section-title">数据同步（给其他软件接入）</div>
+      <div class="card">
+        <div class="list-row"><div class="grow"><div class="t">导出当前进度到 JSON</div><div class="d">生成 progress_export.json，可放入 数据\\ 供 Excel/脚本读取同步</div></div>
+          <button class="btn primary sm" data-act="export">导出进度</button></div>
+        <div class="list-row"><div class="grow"><div class="t">从 JSON 导入进度</div><div class="d">选择之前导出的进度文件，覆盖当前浏览器记录</div></div>
+          <button class="btn sm" data-act="import">导入进度</button></div>
+        <div class="list-row"><div class="grow"><div class="t">修改内容后刷新工作台</div><div class="d">编辑 数据\\*.csv 后运行 python 工具\\build_data.py，自动生成 工作台\\data.js 与资源索引</div></div>
+          <a class="btn sm" href="../README.md" target="_blank" rel="noopener">查看说明</a></div>
+      </div>`;
+  }
+
+  /* ---------- 渲染入口 ---------- */
+  function render() {
+    refreshChrome();
+    const v = $("#view");
+    v.innerHTML = ({ home: renderHome, chars: renderChars, math: renderMath, english: renderEnglish,
+      focus: renderFocus, books: renderBooks, parent: renderParent })[view]();
+    if (view === "chars" && (tab.chars || "card") === "quiz") { /* 由用户点「再听一遍」触发朗读，避免自动播放被拦截 */ }
+    if (view === "english" && (tab.english || "card") === "quiz") { /* 同上 */ }
+  }
+
+  /* ---------- 护眼计时 ---------- */
+  function eyeTick() {
+    if (!eyeRunning) return;
+    eyeLeft--;
+    $("#eyeTimerText").textContent = fmtTime(Math.max(eyeLeft, 0));
+    if (eyeLeft <= 0) { eyeRunning = false; clearInterval(eyeInterval); eyeLeft = state.settings.eyeMinutes * 60; refreshChrome(); showEyeRest(); }
+  }
+  function toggleEye() {
+    if (eyeRunning) { eyeRunning = false; clearInterval(eyeInterval); }
+    else { eyeRunning = true; eyeInterval = setInterval(eyeTick, 1000); }
+    refreshChrome();
+  }
+  function showEyeRest() {
+    chime(true);
+    openModal(`<div class="eyebrow">护眼小卫士</div><h3>眼睛休息一下吧</h3>
+      <p>站起来看看 6 米以外的远处，眨眨眼、伸个懒腰。休息完再回来攒星星～</p>
+      <div class="count-big" id="restCount">20</div>
+      <div class="btn-row" style="justify-content:center">
+        <button class="btn primary" data-act="rest-done">休息好了 +2★</button>
+        <button class="btn" data-act="rest-more">再看 5 分钟</button>
+      </div>`);
+    let n = 20; const iv = setInterval(() => {
+      n--; const el = $("#restCount"); if (el) el.textContent = n;
+      if (n <= 0) { clearInterval(iv); }
+    }, 1000);
+    $("#overlay").onclick = e => { if (e.target.id === "overlay") { clearInterval(iv); closeModal(); } };
+  }
+  function openModal(html) {
+    $("#overlay").innerHTML = `<div class="modal">${html}</div>`; $("#overlay").hidden = false;
+  }
+  function closeModal() { $("#overlay").hidden = true; $("#overlay").innerHTML = ""; }
+
+  /* ---------- 事件 ---------- */
+  document.addEventListener("click", e => {
+    const t = e.target.closest("button, a[data-act]");
+    if (!t) return;
+    if (t.dataset.view) { setView(t.dataset.view); return; }
+    if (t.dataset.child) { state.activeChildId = t.dataset.child; save(); refreshChrome(); render(); return; }
+    if (t.dataset.tab) { tab[t.dataset.tab] = t.dataset.val; render();
+      if (t.dataset.tab === "chars" && t.dataset.val === "quiz") speak(`${quizChars.target["汉字"]}，${quizChars.target["组词"]}`, "zh-CN");
+      if (t.dataset.tab === "english" && t.dataset.val === "quiz") speak(enQuiz.target["单词"], "en-US");
+      return; }
+    if (t.dataset.act === "add-child") { showAddChild(); return; }
+    if (t.id === "mobileMenu") { $("#sidebar").classList.toggle("open"); return; }
+    if (t.id === "eyeTimerBtn") { toggleEye(); return; }
+    if (t.id === "soundBtn") { state.settings.sound = !state.settings.sound; save(); refreshChrome(); if (state.settings.sound) chime(); return; }
+    if (t.id === "voiceBtn") { state.settings.voice = !state.settings.voice; save(); refreshChrome(); if (!state.settings.voice && "speechSynthesis" in window) speechSynthesis.cancel(); return; }
+    handleAction(t);
+  });
+
+  function handleAction(t) {
+    const a = t.dataset.act;
+    if (a === "speak") { speak(t.dataset.text, t.dataset.lang || "zh-CN"); return; }
+    if (a === "quick-start") { setView("chars"); return; }
+    if (t.dataset.openTask) {
+      const map = { "识字": "chars", "数学": "math", "英语": "english", "专注": "focus", "阅读": "books", "习惯": "home", "游戏": "focus" };
+      setView(map[t.dataset.openTask] || "home"); return;
+    }
+    /* 识字 */
+    if (a === "char-prev") { charIdx = (charIdx - 1 + charPool().length) % charPool().length; render(); return; }
+    if (a === "char-next") { charIdx = (charIdx + 1) % charPool().length; render(); return; }
+    if (a === "char-learn") {
+      const c = t.dataset.char, d = today();
+      if ((d.chars || []).includes(c)) { toast("这个字今天已经认过啦"); return; }
+      d.chars = d.chars || []; d.chars.push(c);
+      const p = prog(); p.learnedChars = p.learnedChars || []; if (!p.learnedChars.includes(c)) p.learnedChars.push(c);
+      bumpStat("chars"); award(1, "又认识一个新字！"); render(); return;
+    }
+    if (a === "char-quiz-say") { speak(`${quizChars.target["汉字"]}，${quizChars.target["组词"]}`, "zh-CN"); return; }
+    if (t.dataset.charAns) {
+      const ok = t.dataset.charAns === t.dataset.target, f = $("#feedback");
+      if (ok) { t.classList.add("ok"); f.textContent = `${pick(PRAISE)} 「${t.dataset.charAns}」`; bumpStat("charQuizOk"); award(1); }
+      else { t.classList.add("bad"); f.className = "feedback bad"; f.textContent = `再听一次试试～ 答案是「${t.dataset.target}」`; chime(false); }
+      setTimeout(() => { newCharQuiz(); render(); }, ok ? 900 : 1700); return;
+    }
+    if (a === "pair-reset") { newCharPairs(); render(); return; }
+    if (t.dataset.pair !== undefined) handleCharPair(+t.dataset.pair);
+    /* 数学 */
+    if (t.dataset.mathAns) {
+      const q = mathQ, val = t.dataset.mathAns;
+      const ok = q.type === "count" ? +val === q.n : q.type === "compare" ? val === q.sign : q.type === "calc" ? +val === q.ans : val === (q.type === "shape" ? q.target : q.ans);
+      const f = $("#feedback");
+      if (ok) { t.classList.add("ok"); f.textContent = pick(PRAISE); mathCorrect++; bumpStat("mathOk");
+        if (mathCorrect % 3 === 0) award(2, "连续答对 3 题！");
+        else { chime(true); save(); }
+        setTimeout(() => { mathQ = newMathQ(mathMode); render(); }, 850);
+      } else { t.classList.add("bad"); f.className = "feedback bad"; f.textContent = "差一点点，再试一次～"; chime(false);
+        setTimeout(() => { mathQ = newMathQ(mathMode); render(); }, 1400); }
+      return;
+    }
+    /* 英语 */
+    if (a === "en-prev") { enIdx = (enIdx - 1 + enPool().length) % enPool().length; render(); return; }
+    if (a === "en-next") { enIdx = (enIdx + 1) % enPool().length; render(); return; }
+    if (a === "en-learn") {
+      const w = t.dataset.word, d = today();
+      if ((d.words || []).includes(w)) { toast("这个词今天已经读过啦"); return; }
+      d.words = d.words || []; d.words.push(w);
+      const p = prog(); p.learnedWords = p.learnedWords || []; if (!p.learnedWords.includes(w)) p.learnedWords.push(w);
+      speak(w, "en-US"); award(1, "跟读真棒！"); render(); return;
+    }
+    if (a === "en-quiz-say") { speak(enQuiz.target["单词"], "en-US"); return; }
+    if (t.dataset.enAns) {
+      const ok = t.dataset.enAns === t.dataset.target, f = $("#feedback");
+      if (ok) { t.classList.add("ok"); f.textContent = `${pick(PRAISE)} ${enQuiz.target["单词"]} = ${enQuiz.target["中文"]}`;
+        speak(enQuiz.target["单词"], "en-US"); enOk++; bumpStat("enOk"); award(1);
+        setTimeout(() => { newEnQuiz(); render(); }, 1100);
+      } else { t.classList.add("bad"); f.className = "feedback bad"; f.textContent = "再听一遍，慢慢选～"; chime(false);
+        setTimeout(() => { newEnQuiz(); render(); }, 1600); }
+      return;
+    }
+    if (t.dataset.letter) { letterSel = (D.letters || []).find(x => x["字母"] === t.dataset.letter); speak(`${letterSel["字母"]}, ${letterSel["例词"].split(" ")[0]}`, "en-US"); render(); return; }
+    /* 专注 */
+    if (a === "mem-reset") { newMemory(); render(); return; }
+    if (t.dataset.mem !== undefined) handleMemoryFlip(+t.dataset.mem);
+    if (a === "schulte-reset") { newSchulte(); render(); return; }
+    if (t.dataset.schulte) {
+      const n = +t.dataset.schulte;
+      if (n !== schulteNext) { toast(`请按顺序点 ${schulteNext}`); chime(false); return; }
+      schulteNext++; chime(true);
+      if (schulteNext > schulteN * schulteN) { bumpStat("schulteWin"); recordTask("T05", 4); }
+      render(); return;
+    }
+    if (t.dataset.emotion) { emotionSel = (D.emotions || []).find(x => x["名称"] === t.dataset.emotion); render(); return; }
+    if (a === "breath") { showBreath(); return; }
+    /* 阅读 */
+    if (a === "read-check") { bumpStat("read"); recordTask("T06", 5); return; }
+    /* 家长 */
+    if (t.dataset.setting) {
+      state.settings[t.dataset.setting] = +t.value;
+      if (t.dataset.setting === "eyeMinutes") { eyeLeft = +t.value * 60; eyeRunning = false; clearInterval(eyeInterval); }
+      save(); refreshChrome(); toast("设置已保存"); return;
+    }
+    if (t.dataset.toggle) { state.settings[t.dataset.toggle] = !state.settings[t.dataset.toggle]; save(); refreshChrome(); return; }
+    if (a === "export") { exportProgress(); return; }
+    if (a === "import") { $("#importFile").click(); return; }
+    if (a === "rest-done") { closeModal(); award(2, "眼睛休息好了！"); eyeLeft = state.settings.eyeMinutes * 60; eyeRunning = false; clearInterval(eyeInterval); refreshChrome(); return; }
+    if (a === "rest-more") { closeModal(); eyeLeft = 5 * 60; eyeRunning = true; clearInterval(eyeInterval); eyeInterval = setInterval(eyeTick, 1000); refreshChrome(); return; }
+    if (a === "save-child") {
+      const name = $("#newChildName").value.trim(), age = +$("#newChildAge").value;
+      if (!name) { toast("请填名字"); return; }
+      const id = "c" + Date.now().toString(36);
+      const avatar = age >= 5 ? "tree" : "flower", color = age >= 5 ? "var(--sage-soft)" : "var(--clay-soft)";
+      state.children.push({ id, name, age, avatar, color }); state.progress[id] = emptyProgress(); save(); closeModal(); render(); toast("已添加 " + name); return;
+    }
+    if (a === "close-modal") { closeModal(); return; }
+    if (a === "breath-toggle") {
+      const orb = $("#breathOrb"), lab = $("#breathLabel");
+      if (orb.classList.contains("in")) { orb.classList.remove("in"); orb.classList.add("out"); lab.textContent = "慢慢呼气"; }
+      else { orb.classList.remove("out"); orb.classList.add("in"); lab.textContent = "慢慢吸气"; }
+      return;
+    }
+  }
+
+  function handleCharPair(i) {
+    if (pairLock || pairMatched.includes(pairCards[i].pair) || pairOpen.includes(i)) return;
+    pairOpen.push(i); chime(true);
+    if (pairOpen.length === 2) {
+      pairMoves++;
+      const [a, b] = pairOpen;
+      if (pairCards[a].pair === pairCards[b].pair) {
+        pairMatched.push(pairCards[a].pair); pairOpen = [];
+        if (pairMatched.length >= 3) { bumpStat("charPairWin"); award(4, "配对全部完成！"); }
+        render(); return;
+      }
+      pairLock = true; render();
+      setTimeout(() => { pairOpen = []; pairLock = false; render(); }, 750); return;
+    }
+    render();
+  }
+  function handleMemoryFlip(i) {
+    if (memLock || memMatched.includes(memCards[i].key) || memOpen.includes(i)) return;
+    memOpen.push(i); chime(true);
+    if (memOpen.length === 2) {
+      memMoves++;
+      const [a, b] = memOpen;
+      if (memCards[a].key === memCards[b].key) {
+        memMatched.push(memCards[a].key); memOpen = [];
+        if (memMatched.length >= 4) { bumpStat("memWin"); recordTask("T04", 4); }
+        render(); return;
+      }
+      memLock = true; render();
+      setTimeout(() => { memOpen = []; memLock = false; render(); }, 800); return;
+    }
+    render();
+  }
+  function showAddChild() {
+    openModal(`<div class="eyebrow">家庭档案</div><h3>添加孩子</h3>
+      <p>按年龄自动匹配题目难度与每日任务</p>
+      <div style="text-align:left;display:flex;flex-direction:column;gap:10px">
+        <label style="font-size:13px;font-weight:800">小名<input class="input" id="newChildName" placeholder="例如：弟弟" style="width:100%;margin-top:6px"></label>
+        <label style="font-size:13px;font-weight:800">年龄<select class="input" id="newChildAge" style="width:100%;margin-top:6px">
+          <option value="3">3 岁</option><option value="4" selected>4 岁</option><option value="5">5 岁</option><option value="6">6 岁</option></select></label>
+      </div>
+      <div class="btn-row" style="justify-content:center;margin-top:20px">
+        <button class="btn primary" data-act="save-child">保存</button><button class="btn" data-act="close-modal">取消</button></div>`);
+  }
+  function showBreath() {
+    openModal(`<div class="eyebrow">情绪小站</div><h3>吹泡泡深呼吸</h3>
+      <p>跟着圆圈：吸气 4 秒、呼气 4 秒，做 3 轮心情就慢慢平复啦</p>
+      <div class="breath-orb in" id="breathOrb"><span id="breathLabel">慢慢吸气</span></div>
+      <div class="btn-row" style="justify-content:center"><button class="btn primary" data-act="breath-toggle">吸气 / 呼气</button>
+        <button class="btn" data-act="close-modal">完成</button></div>`);
+    let phase = false;
+    clearInterval(window.__breathIv);
+    window.__breathIv = setInterval(() => { if ($("#overlay").hidden) { clearInterval(window.__breathIv); return; }
+      phase = !phase; const orb = $("#breathOrb"); if (!orb) return;
+      orb.classList.toggle("in", phase); orb.classList.toggle("out", !phase);
+      $("#breathLabel").textContent = phase ? "慢慢吸气" : "慢慢呼气";
+    }, 4000);
+  }
+  function exportProgress() {
+    const payload = { schema: "kid-workbench-progress/1.0", exported: new Date().toISOString(), state };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
+    a.download = `progress_export_${dayKey()}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    toast("已导出进度 JSON，可放入 数据\\ 同步");
+  }
+
+  /* 搜索与导入的事件委托 */
+  document.addEventListener("input", e => {
+    if (e.target.id === "resSearch") { resFilter = e.target.value; const pos = e.target.selectionStart; render(); const el = $("#resSearch"); if (el) { el.focus(); el.setSelectionRange(pos, pos); } }
+  });
+  document.addEventListener("change", e => {
+    if (e.target.id === "resDir") { resDir = e.target.value; render(); return; }
+    if (e.target.id === "importFile" && e.target.files[0]) {
+      const f = e.target.files[0], r = new FileReader();
+      r.onload = () => {
+        try { const j = JSON.parse(r.result); const s = j.state || j;
+          if (!s.children || !s.children.length) throw new Error("格式不符");
+          state = s; save(); render(); toast("进度已导入");
+        } catch (err) { toast("导入失败：文件格式不对"); }
+      }; r.readAsText(f, "utf-8");
+    }
+  });
+  const fileInput = document.createElement("input");
+  fileInput.type = "file"; fileInput.id = "importFile"; fileInput.accept = "application/json"; fileInput.hidden = true;
+  document.body.appendChild(fileInput);
+
+  render();
+})();

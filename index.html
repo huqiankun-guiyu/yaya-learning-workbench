@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>芽芽学习工作台 · 3-6 岁亲子辅导</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app" id="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 48 48" width="42" height="42">
+          <circle cx="24" cy="24" r="22" fill="#E7EFE4"/>
+          <path d="M24 36V22" stroke="#4F6E57" stroke-width="3" stroke-linecap="round"/>
+          <path d="M24 26C24 17 30 12 37 13c1 7-4 13-13 13Z" fill="#7E9E82"/>
+          <path d="M24 30C24 23 18 19 12 20c-1 6 4 11 12 10Z" fill="#A8C4A4"/>
+          <circle cx="24" cy="38" r="2.5" fill="#E9B87D"/>
+        </svg>
+      </div>
+      <div><div class="brand-name">芽芽工作台</div><div class="brand-sub">3–6 岁亲子学习</div></div>
+    </div>
+
+    <div class="side-label">谁在学习</div>
+    <div class="kid-switch" id="kidSwitch"></div>
+
+    <nav class="nav" id="nav" aria-label="主导航"></nav>
+
+    <div class="side-foot">
+      <div class="eye-note">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+        <span>护眼模式：单次 15 分钟提醒远眺，每天户外 1 小时更棒</span>
+      </div>
+    </div>
+  </aside>
+
+  <div class="main-wrap">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="icon-btn mobile-menu" id="mobileMenu" aria-label="打开菜单">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+        <div class="greeting" id="greeting"></div>
+      </div>
+      <div class="topbar-right">
+        <button class="pill eye-timer" id="eyeTimerBtn" title="护眼计时与远眺提醒">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>
+          <span id="eyeTimerText">15:00</span>
+        </button>
+        <div class="pill star-pill" title="当前孩子的星星">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="#E9B87D" stroke="#C99655" stroke-width="1.4"><path d="m12 2 3.1 6.3 7 1-5 4.9 1.2 6.9L12 17.8 5.7 21.1l1.2-6.9-5-4.9 7-1L12 2Z"/></svg>
+          <span id="starCount">0</span>
+        </div>
+        <button class="icon-btn" id="soundBtn" title="音效开关" aria-label="音效开关"></button>
+        <button class="icon-btn" id="voiceBtn" title="朗读开关" aria-label="朗读开关"></button>
+      </div>
+    </header>
+
+    <main class="main" id="view" tabindex="-1"></main>
+  </div>
+</div>
+
+<div class="overlay" id="overlay" hidden></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="star-burst" id="starBurst" aria-hidden="true"></div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
