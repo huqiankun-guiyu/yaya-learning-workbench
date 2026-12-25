@@ -131,6 +131,20 @@
       });
     } catch (e) { /* 浏览器不支持时静默 */ }
   }
+  function tone(freq) {
+    if (!state.settings.sound) return;
+    try {
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = "sine"; o.frequency.value = freq;
+      g.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.09, audioCtx.currentTime + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.3);
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(audioCtx.currentTime); o.stop(audioCtx.currentTime + 0.32);
+    } catch (e) { /* 静默 */ }
+  }
   function speak(text, lang = "zh-CN") {
     if (!state.settings.voice) return;
     if (!("speechSynthesis" in window)) { toast("当前浏览器不支持朗读"); return; }
@@ -619,6 +633,17 @@
   }
 
   /* ---------- 专注力小屋 ---------- */
+  const focusCtx = () => ({ child, award, bumpStat, chime, tone, toast, render, esc, SHAPES, SHAPE_KEYS, PRAISE });
+  function focusWallHtml(t) {
+    const list = D.focusGames || [];
+    return `<div class="focus-wall">${list.map(g => {
+      const id = g["游戏ID"], active = (t || "memory") === id;
+      return `<button class="focus-card ${active ? "active" : ""}" data-tab="focus" data-val="${esc(id)}">
+        <span class="focus-ic">${window.FocusGames ? FocusGames.icon(id) : ""}</span>
+        <span class="focus-tt">${esc(g["名称"])}</span>
+        <span class="focus-sub">${esc(g["训练能力"])}</span></button>`;
+    }).join("")}</div>`;
+  }
   let memCards = [], memOpen = [], memMatched = [], memMoves = 0, memLock = false;
   let schulteN = 3, schulteGrid = [], schulteNext = 1, schulteStart = 0;
   let emotionSel = null;
@@ -634,6 +659,11 @@
   }
   function renderFocus() {
     const t = tab.focus || "memory";
+    if (window.FocusGames && !["memory", "schulte", "emotion", "color"].includes(t)) {
+      const fg = FocusGames.render(t, focusCtx());
+      if (fg) return head("专注力小屋", "安静下来，玩出专注力", "11 个图文小游戏，每天几分钟，练眼力、记性和自控力") +
+        focusWallHtml(t) + fg;
+    }
     let inner = "";
     if (t === "memory") {
       if (!memCards.length || memMatched.length === 0 && memCards.length / 2 !== memTarget()) newMemory();
@@ -677,8 +707,8 @@
           <div style="font-size:14px;font-weight:700;color:var(--sage-dark)">可以这样做：${esc(em["应对方法"])}</div>
         </div></div>`;
     }
-    return head("专注力小屋", "安静下来，玩出专注力", "记忆翻牌、舒尔特方格和情绪练习，每天几分钟，练眼力也练自控力") +
-      tabsHtml([["memory", "记忆翻牌"], ["schulte", "舒尔特方格"], ["emotion", "情绪小站"], ["color", "涂色画板"]], "focus") + inner;
+    return head("专注力小屋", "安静下来，玩出专注力", "11 个图文小游戏，每天几分钟，练眼力、记性和自控力") +
+      focusWallHtml(t) + inner;
   }
 
   /* ---------- 绘本与故事 ---------- */
@@ -998,6 +1028,7 @@
     if (view === "home") renderHomeCharts();
     if (view === "parent") renderParentCharts();
     if (view === "focus" && tab.focus === "color") initColorCanvas();
+    if (view === "focus" && window.FocusGames && ["seq", "beat"].includes(tab.focus)) FocusGames.autoPlay(tab.focus, focusCtx());
   }
 
   function toggleFull() {
@@ -1154,7 +1185,7 @@
 
   /* ---------- 事件 ---------- */
   document.addEventListener("click", e => {
-    const t = e.target.closest("button, a[data-act], [data-open-book], [data-gallery]");
+    const t = e.target.closest("button, a[data-act], [data-open-book], [data-gallery], [data-fg]");
     if (!t) return;
     if (t.dataset.view) { setView(t.dataset.view); return; }
     if (t.dataset.child) { state.activeChildId = t.dataset.child; save(); refreshChrome(); render(); return; }
@@ -1259,6 +1290,7 @@
     if (a === "cvc-prev" || a === "cvc-next") { tab.cvcIdx = ((tab.cvcIdx || 0) + (a === "cvc-next" ? 1 : -1) + (D.cvc || []).length) % (D.cvc || []).length; render(); return; }
     if (a === "cvc-say") { const w = (D.cvc || [])[tab.cvcIdx || 0]; if (w) speak(w["拆音"].split("-").join(", ") + ", " + w["单词"], "en-US"); return; }
     /* 专注 */
+    if (window.FocusGames && FocusGames.handle(t, a, focusCtx())) return;
     if (a === "mem-reset") { newMemory(); render(); return; }
     if (t.dataset.mem !== undefined) handleMemoryFlip(+t.dataset.mem);
     if (a === "schulte-reset") { newSchulte(); render(); return; }
