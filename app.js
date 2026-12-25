@@ -235,6 +235,51 @@
   }
 
   /* ---------- 首页 ---------- */
+  const PALETTE = ["#7E9E82", "#E9B87D", "#8EB7C4", "#DDA094", "#F2DFA6", "#A8C4A4", "#C7B3D4"];
+  const charts = {};
+  function drawChart(id, option) {
+    const el = document.getElementById(id); if (!el || !window.echarts) return;
+    try {
+      if (charts[id]) charts[id].dispose();
+      const c = echarts.init(el, null, { renderer: "canvas" });
+      c.setOption({ animationDuration: 900, animationEasing: "cubicOut",
+        textStyle: { fontFamily: '"PingFang SC","Microsoft YaHei UI",sans-serif', color: "#34453B" }, ...option });
+      charts[id] = c;
+    } catch (e) { console.warn("chart", id, e); }
+  }
+  window.addEventListener("resize", () => Object.values(charts).forEach(c => c.resize()));
+  const REWARD_ICON = {
+    L01: '<svg viewBox="0 0 40 40" width="30" height="30"><path d="m20 4 5 10 11 1-8 8 2 11-10-5-10 5 2-11-8-8 11-1Z" fill="#F2DFA6" stroke="#C7AC68" stroke-width="1.5"/></svg>',
+    L02: '<svg viewBox="0 0 40 40" width="30" height="30"><path d="M6 8h12v24H6zM20 8h14v24H20z" fill="#E4EDE2" stroke="#4F6E57" stroke-width="2" stroke-linejoin="round"/><path d="M27 12v16" stroke="#4F6E57" stroke-width="1.5"/></svg>',
+    L03: '<svg viewBox="0 0 40 40" width="30" height="30"><rect x="6" y="18" width="12" height="12" rx="2" fill="#8EB7C4" stroke="#5D8B99" stroke-width="1.5"/><circle cx="28" cy="24" r="6" fill="#E9B87D" stroke="#C99655" stroke-width="1.5"/><rect x="16" y="8" width="8" height="8" rx="2" fill="#DDA094"/></svg>',
+    L04: '<svg viewBox="0 0 40 40" width="30" height="30"><circle cx="20" cy="12" r="6" fill="#E9B87D"/><path d="M10 34c0-7 4-12 10-12s10 5 10 12Z" fill="#7E9E82"/><circle cx="31" cy="14" r="4" fill="#DDA094"/></svg>',
+    L05: '<svg viewBox="0 0 40 40" width="30" height="30"><circle cx="30" cy="10" r="5" fill="#F2DFA6"/><path d="M4 32c6-12 16-16 26-12 4 1 7 5 8 12Z" fill="#A8C4A4"/><path d="M18 16V8" stroke="#4F6E57" stroke-width="2.5"/><circle cx="18" cy="8" r="5" fill="#7E9E82"/></svg>',
+    L06: '<svg viewBox="0 0 40 40" width="30" height="30"><rect x="6" y="10" width="28" height="22" rx="4" fill="#FAEAD4" stroke="#C99655" stroke-width="2"/><path d="M20 10v22M6 21h28" stroke="#C99655" stroke-width="1.5"/><path d="m20 13 2 5 5 .5-3.8 3.4 1 5-4.2-2.5-4.2 2.5 1-5-3.8-3.4 5-.5Z" fill="#E9B87D"/></svg>',
+    L07: '<svg viewBox="0 0 40 40" width="30" height="30"><path d="M6 26h28l-3 8H9Z" fill="#8EB7C4" stroke="#5D8B99" stroke-width="1.5"/><path d="M12 26V16h16v10M16 16V10h8v6" fill="#F2DFA6" stroke="#C7AC68" stroke-width="1.5"/><circle cx="20" cy="21" r="2" fill="#34453B"/></svg>',
+  };
+  function starJourneyHtml(compact) {
+    const stars = prog().stars, all = D.levels || [], n = all.length;
+    const pts = all.map((_, i) => ({ x: 7 + i * (86 / (n - 1)), y: 76 - i * (60 / (n - 1)) }));
+    const dPath = pts.map((p, i) => (i ? "L" : "M") + (p.x * 10) + " " + (p.y * 2.4)).join(" ");
+    const unlockedCount = all.filter(l => stars >= +l["所需星星"]).length;
+    const cur = pts[Math.max(0, Math.min(n - 1, unlockedCount))];
+    return `<div class="journey-scroll"><div class="journey" style="height:${compact ? 210 : 250}px">
+      <svg class="journey-path" viewBox="0 0 1000 240" preserveAspectRatio="none" aria-hidden="true">
+        <path d="${dPath}" fill="none" stroke="#DDD5C2" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="10 12"/>
+        <path d="${dPath}" fill="none" stroke="#9BB99C" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"
+          stroke-dasharray="${Math.max(0, unlockedCount / (n - 1) * 1800)} 1800"/>
+      </svg>
+      ${all.map((l, i) => {
+        const need = parseInt(l["所需星星"], 10), ok = stars >= need, p = pts[i];
+        return `<button class="island ${ok ? "unlocked" : ""}" style="left:${p.x}%;top:${p.y}%" data-redeem="${l["奖励ID"]}" title="${esc(l["奖励名称"])}">
+          <span class="island-bubble">${REWARD_ICON[l["奖励ID"]] || ICON.star}</span>
+          <span class="island-name">${esc(l["奖励名称"])}</span>
+          <span class="island-star">${ok ? "★ 可兑换" : "★ " + need}</span>
+        </button>`;
+      }).join("")}
+      <div class="journey-hero" style="left:${cur.x}%;top:${cur.y}%" aria-hidden="true"><svg viewBox="0 0 32 32" width="30" height="30"><path d="M16 3c5 4 7 10 7 16l-7 5-7-5c0-6 2-12 7-16Z" fill="#E9B87D" stroke="#C99655" stroke-width="1.5"/><circle cx="16" cy="14" r="3" fill="#8EB7C4"/><path d="M9 19 5 24l5-1M23 19l4 5-5-1" fill="#DDA094"/></svg></div>
+    </div></div>`;
+  }
   function levelInfo(stars) {
     const tiers = [[0, "小芽星手"], [30, "小树探险家"], [80, "星光伙伴"], [150, "星岛守护者"]];
     let i = 0; for (let k = 0; k < tiers.length; k++) if (stars >= tiers[k][0]) i = k;
@@ -298,11 +343,15 @@
         </div>
       </div>
 
-      <div class="section-title">★ 积分兑换阶梯 <small>达到多少星换什么激励，全部以亲子陪伴与体验为主 · 点「立即兑换」</small></div>
-      <div class="grid grid-4">${ladderHtml()}</div>
+      <div class="section-title">★ 星岛成长路线 <small>沿着弯弯的小路攒星星，点小岛兑换亲子陪伴与体验</small></div>
+      ${starJourneyHtml(true)}
 
-      <div class="section-title">四大能力星球 <small>依据本地《如何让孩子自觉又主动》开放式大脑四特质</small></div>
-      <div class="ability-grid">${abilitiesHtml()}</div>
+      <div class="section-title">我们的成长曲线 <small>看趋势不盯数字，每一颗星都是一起玩的痕迹</small></div>
+      <div class="grid grid-3">
+        <div class="card chart-box"><div class="chart-title">近 7 天星星小路</div><div id="chartLine" class="chart-canvas"></div></div>
+        <div class="card chart-box"><div class="chart-title">四大能力星球</div><div id="chartRadar" class="chart-canvas"></div></div>
+        <div class="card chart-box"><div class="chart-title">今日冒险进度</div><div id="chartRing" class="chart-canvas"></div></div>
+      </div>
 
       <div class="section-title">今日冒险任务 <small>按 ${c.age} 岁自动安排，点开就能玩</small></div>
       <div class="grid grid-4">${tasks.map(tk => {
@@ -717,49 +766,87 @@
   }
 
   /* ---------- 积分乐园（盲盒 + 角色扮演 + 能力星球 + 兑换记录） ---------- */
-  let boxResult = null, roleSel = null;
+  let boxResult = null, roleSel = null, gameCat = "全部";
   function drawBlindBox() {
-    const pool = D.blindbox || [];
+    const pool = D.gameLibrary || D.blindbox || [];
     const done = new Set((prog().blindboxDone || []).map(x => x.name));
     const fresh = pool.filter(x => !done.has(x["名称"]));
     boxResult = pick(fresh.length ? fresh : pool);
     chime(true); render();
   }
+  function stageProgress() {
+    const p = prog(), st = p.stats || {};
+    return {
+      "识字": Math.floor(((st.chars || 0) + (st.charQuizOk || 0)) / 5),
+      "数学": Math.floor((st.mathOk || 0) / 3),
+      "英语": Math.floor((st.enOk || 0) / 3),
+      "专注": (st.memWin || 0) + (st.schulteWin || 0),
+      "绘本": st.read || 0,
+      "古诗": st.poemRead || 0,
+    };
+  }
+  function stageMapHtml() {
+    const done = stageProgress(), groups = {};
+    (D.stages || []).forEach(s => (groups[s["模块"]] = groups[s["模块"]] || []).push(s));
+    const modView = { "识字": "chars", "数学": "math", "英语": "english", "专注": "focus", "绘本": "books", "古诗": "books" };
+    return Object.keys(groups).map(mod => `<div class="card stage-group">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <div style="font-weight:900;font-size:16px">${esc(mod)}闯关</div>
+        <span class="chip star">${Math.min(done[mod] || 0, groups[mod].length)} / ${groups[mod].length} 关</span></div>
+      <div class="stage-track">${groups[mod].map((s, i) => {
+        const pass = i < (done[mod] || 0), cur = i === (done[mod] || 0);
+        return `<button class="stage-node ${pass ? "pass" : cur ? "cur" : ""}" data-stage-go="${modView[mod]}" title="${esc(s["名称"])}">
+          <span class="stage-dot">${pass ? "★" : (i + 1)}</span><span class="stage-lb">${esc(s["名称"])}</span></button>`;
+      }).join("")}</div></div>`).join("");
+  }
   function renderQuest() {
-    const p = prog(), lv = levelInfo(p.stars), b = boxResult, role = roleSel || (D.roleplay || [])[0];
+    const p = prog(), lv = levelInfo(p.stars), b = boxResult, role = roleSel || (D.roleplay || [])[0], t = tab.quest || "map";
     const history = (p.redeemed || []).slice().reverse().slice(0, 8).map(r =>
       `<div class="list-row"><span class="tag sage">${esc(r.at)}</span><div class="grow"><div class="t">${esc(r.name)}</div></div><span class="chip star">已兑换</span></div>`).join("") || `<p style="color:var(--ink-2);font-size:13px">还没有兑换记录，攒够星星就可以换啦</p>`;
-    return head("积分乐园", "抽盲盒、演角色、攒四大能力", "只用加星不扣星；奖励以亲子陪伴、选择权和户外体验为主，不奖励额外屏幕时间") +
-      `<div class="card" style="margin-bottom:20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:linear-gradient(135deg,var(--sage-soft),var(--butter-soft))">
+    const cats = ["全部", ...new Set((D.gameLibrary || []).map(g => g["类别"]))];
+    const games = (D.gameLibrary || []).filter(g => gameCat === "全部" || g["类别"] === gameCat);
+    let inner = "";
+    if (t === "map") {
+      inner = `<div class="card" style="margin-bottom:20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:linear-gradient(135deg,var(--sage-soft),var(--butter-soft))">
         <div class="stat-num">${p.stars} ★</div><div style="flex:1;min-width:180px"><div style="font-weight:900">${esc(lv.name)} · 连续 ${p.streak || 0} 天</div>
           <div class="level-row" style="margin-top:8px"><div class="progress-track" style="flex:1"><div class="progress-fill" style="width:${lv.pct}%"></div></div><span style="font-size:12px">${lv.next ? "距 " + esc(lv.nextName) + " 差 " + (lv.next - p.stars) + "★" : "已满级"}</span></div></div>
-        <button class="btn primary lg" data-act="box-draw">${ICON.star} 抽一个亲子盲盒</button></div>
-
-      ${b ? `<div class="card blind-box" style="margin-bottom:20px;max-width:640px;margin-left:auto;margin-right:auto">
-        <div class="eyebrow">今日亲子挑战</div>
-        <div style="font-size:28px;font-weight:900">${esc(b["名称"])}</div>
-        <div class="btn-row" style="justify-content:center;margin:10px 0"><span class="tag sage">${esc(b["类别"])}</span><span class="tag">${esc(b["时长"])}</span><span class="chip star">★ ${b["星星"]}</span></div>
-        <p style="font-size:15px;line-height:1.7;color:var(--ink-2)">${esc(b["任务说明"])}</p>
-        <button class="btn warm" data-act="box-done">✓ 完成啦，领取 ${b["星星"]}★</button></div>` : ""}
-
-      <div class="section-title">角色扮演 · 幼儿园小课堂 <small>来自本机育儿记录：用角色扮演帮孩子熟悉入园情景</small></div>
-      <div class="grid grid-2" style="margin-bottom:20px">
-        ${(D.roleplay || []).map(r => `<div class="card ${role["情景ID"] === r["情景ID"] ? "role-active" : ""}" data-role="${r["情景ID"]}" style="cursor:pointer">
+        <button class="btn primary lg" data-act="box-draw">${ICON.star} 抽一个亲子挑战</button></div>
+        ${b ? `<div class="card blind-box" style="margin-bottom:20px;max-width:640px;margin-left:auto;margin-right:auto">
+          <div class="eyebrow">今日亲子挑战 · 来自 ${esc(b["来源"] || "亲子游戏库")}</div>
+          <div style="font-size:28px;font-weight:900">${esc(b["名称"])}</div>
+          <div class="btn-row" style="justify-content:center;margin:10px 0"><span class="tag sage">${esc(b["类别"])}</span><span class="tag">${esc(b["时长"])}</span><span class="tag">${esc(b["道具"])}</span><span class="chip star">★ ${b["星星"]}</span></div>
+          <p style="font-size:15px;line-height:1.7;color:var(--ink-2)">${esc(b["玩法"] || b["任务说明"])}</p>
+          <button class="btn warm" data-act="box-done">✓ 完成啦，领取 ${b["星星"]}★</button></div>` : ""}
+        <div class="section-title">星岛闯关地图 <small>62 关，识字 / 数学 / 英语 / 专注 / 绘本 / 古诗，点亮一颗再走下一颗</small></div>
+        <div class="grid grid-2">${stageMapHtml()}</div>`;
+    } else if (t === "games") {
+      const doneGames = today().games || [];
+      inner = `<div class="tabs" style="margin-bottom:14px">${cats.map(c =>
+        `<button class="tab ${gameCat === c ? "active" : ""}" data-game-cat="${esc(c)}">${esc(c)}</button>`).join("")}</div>
+        <div class="grid grid-4">${games.map(g => {
+          const done = doneGames.includes(g["编号"]);
+          return `<div class="card task-card"><div class="task-top"><span class="task-icon" style="background:var(--sage-soft);color:var(--sage-dark)">${ICON.star}</span>
+            <div><div class="task-title" style="font-size:15px">${esc(g["名称"])}</div><div class="chip" style="margin-top:4px">${esc(g["类别"])} · ${esc(g["时长"])}</div></div></div>
+            <div class="task-sub">${esc(g["玩法"])}<br><span style="color:var(--ink-2)">道具：${esc(g["道具"])} · ${esc(g["能力"])}</span></div>
+            <div class="task-foot"><span class="chip star">★ ${g["星星"]}</span>
+              ${done ? `<span class="chip done">✓ 今天玩过</span>` : `<button class="btn primary sm" data-game-done="${g["编号"]}">玩这个</button>`}</div></div>`;
+        }).join("")}</div>`;
+    } else if (t === "role") {
+      inner = `<div class="section-title">角色扮演 · 幼儿园小课堂 <small>来自本机育儿记录：用角色扮演帮孩子熟悉入园情景</small></div>
+        <div class="grid grid-2">${(D.roleplay || []).map(r => `<div class="card ${role["情景ID"] === r["情景ID"] ? "role-active" : ""}" data-role="${r["情景ID"]}" style="cursor:pointer">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div style="font-weight:900">${esc(r["名称"])}</div><span class="chip star">★ ${r["星星"]}</span></div>
           <div style="font-size:12px;color:var(--ink-2);margin-top:6px">${esc(r["适合年龄"])} · ${esc(r["角色"])}</div>
           ${role["情景ID"] === r["情景ID"] ? `<div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line);font-size:13px;line-height:1.7">
             <div><b>孩子可以说：</b>${esc(r["台词引导"])}</div>
             <div style="margin-top:6px"><b>家长怎么做：</b>${esc(r["家长做法"])}</div>
             <button class="btn primary sm" style="margin-top:10px" data-role-done="${r["情景ID"]}">演完啦 +${r["星星"]}★</button></div>` : ""}
-        </div>`).join("")}</div>
-
-      <div class="section-title">四大能力星球 <small>平衡力 / 复原力 / 洞察力 / 共情力</small></div>
-      <div class="ability-grid" style="margin-bottom:20px">${abilitiesHtml()}</div>
-
-      <div class="section-title">★ 全部积分兑换阶梯</div>
-      <div class="grid grid-4" style="margin-bottom:20px">${ladderHtml()}</div>
-
-      <div class="section-title">兑换记录</div><div class="card">${history}</div>`;
+        </div>`).join("")}</div>`;
+    } else {
+      inner = `<div class="section-title">★ 星岛兑换路线图 <small>点小岛兑换亲子陪伴与体验</small></div>${starJourneyHtml()}
+        <div class="section-title">兑换记录</div><div class="card">${history}</div>`;
+    }
+    return head("积分乐园", "130 个亲子玩法 · 62 关闯关地图", "只用加星不扣星；奖励以亲子陪伴、选择权和户外体验为主，不奖励额外屏幕时间") +
+      tabsHtml([["map", "闯关与盲盒"], ["games", "130 个游戏库"], ["role", "幼儿园角色扮演"], ["shop", "兑换路线"]], "quest") + inner;
   }
 
   /* ---------- 家长中心 ---------- */
@@ -782,16 +869,8 @@
       return `<div class="list-row"><span class="tag sage">周${wk}</span><div class="grow"><div class="t">${esc(g["名称"])} · ${esc(g["能力"])}</div>
         <div class="d">${esc(g[ageCol])}</div></div><span class="tag">${esc(g["时长"])}</span></div>`;
     }).join("");
-    const weekData = Array.from({ length: 7 }, (_, i) => {
-      const k = dayOffset(i - 6), st = (prog().days[k] || {}).stars || 0;
-      return { k, st, label: "周" + "日一二三四五六"[new Date(k + "T00:00:00").getDay()] };
-    });
-    const maxBar = Math.max(5, ...weekData.map(x => x.st));
-    const chart = `<div class="card"><div style="font-size:14px;font-weight:900;margin-bottom:12px">${esc(child().name)} 近 7 天星星</div>
-      <div style="display:flex;align-items:flex-end;justify-content:space-around;gap:8px;height:130px">${weekData.map(x =>
-        `<div style="flex:1;text-align:center"><div style="font-size:11px;color:var(--ink-2)">${x.st || ""}</div>
-          <div style="height:${Math.max(6, x.st / maxBar * 92)}px;background:${x.st ? "var(--sage)" : "var(--line)"};border-radius:10px 10px 4px 4px;margin:0 auto;max-width:38px"></div>
-          <div style="font-size:11px;color:var(--ink-2);margin-top:5px">${x.label}</div></div>`).join("")}</div></div>`;
+    const chart = `<div class="card chart-box"><div class="chart-title">${esc(child().name)} 近 7 天星星曲线</div><div id="chartParentLine" class="chart-canvas"></div></div>
+      <div class="card chart-box"><div class="chart-title">各模块互动占比</div><div id="chartParentPie" class="chart-canvas"></div></div>`;
     const rewards = `<div class="card"><div style="font-size:14px;font-weight:900;margin-bottom:8px">星星兑换奖励 <small style="color:var(--ink-2);font-weight:500">（当前 ${prog().stars} ★）</small></div>
       ${(D.levels || []).map(r => {
         const need = parseInt(r["所需星星"], 10);
@@ -846,12 +925,78 @@
       </div>`;
   }
 
+  function weekSeries() {
+    const p = prog();
+    return Array.from({ length: 7 }, (_, i) => {
+      const k = dayOffset(i - 6), d = p.days[k] || {};
+      return { date: k, label: "周" + "日一二三四五六"[new Date(k + "T00:00:00").getDay()], stars: d.stars || 0 };
+    });
+  }
+  function renderHomeCharts() {
+    const p = prog(), ws = weekSeries(), as = p.abilityStars || {};
+    const total = ws.reduce((a, x) => a + x.stars, 0);
+    const cum = []; let acc = Math.max(0, p.stars - total);
+    ws.forEach(x => { acc += x.stars; cum.push(acc); });
+    drawChart("chartLine", {
+      grid: { left: 28, right: 16, top: 24, bottom: 26 },
+      tooltip: { trigger: "axis" },
+      xAxis: { type: "category", data: ws.map(x => x.label), axisLine: { lineStyle: { color: "#DDD5C2" } }, axisLabel: { color: "#6C7B6F", fontSize: 12 }, axisTick: { show: false } },
+      yAxis: { type: "value", min: 0, splitLine: { lineStyle: { color: "#EDE7D8", type: "dashed" } }, axisLabel: { color: "#6C7B6F", fontSize: 11 } },
+      series: [{
+        type: "line", smooth: true, symbol: "circle", symbolSize: 11, data: cum,
+        lineStyle: { color: "#7E9E82", width: 4 }, itemStyle: { color: "#E9B87D", borderColor: "#C99655", borderWidth: 2 },
+        areaStyle: { color: { type: "linear", x: 0, y: 0, x2: 0, y2: 1, colorStops: [{ offset: 0, color: "rgba(126,158,130,.35)" }, { offset: 1, color: "rgba(126,158,130,.02)" }] } },
+      }],
+    });
+    drawChart("chartRadar", {
+      tooltip: {},
+      radar: { indicator: (D.abilities || []).map(a => ({ name: a.name, max: 30 })), radius: "62%", center: ["50%", "54%"],
+        axisName: { color: "#34453B", fontSize: 12, fontWeight: 700 },
+        splitArea: { areaStyle: { color: ["#FBF8F0", "#F3EFE3"] } }, splitLine: { lineStyle: { color: "#E2DBCA" } }, axisLine: { lineStyle: { color: "#E2DBCA" } } },
+      series: [{ type: "radar", data: [{ value: (D.abilities || []).map(a => as[a.id] || 0),
+        areaStyle: { color: "rgba(126,158,130,.35)" }, lineStyle: { color: "#7E9E82", width: 3 },
+        itemStyle: { color: "#E9B87D" } }] }],
+    });
+    const tasks = activeTasks(), done = tasks.filter(tk => (today().tasks || {})[tk["任务ID"]]).length;
+    drawChart("chartRing", {
+      tooltip: { formatter: "{b}: {c}" },
+      series: [{ type: "pie", radius: ["62%", "82%"], center: ["50%", "52%"], silent: true, startAngle: 90,
+        label: { show: true, position: "center", formatter: `${done}\n/{a|项完成}`, rich: { a: { fontSize: 12, color: "#6C7B6F" } }, fontSize: 30, fontWeight: 900, color: "#34453B" },
+        labelLine: { show: false },
+        data: [{ value: Math.max(done, .01), name: "完成", itemStyle: { color: "#7E9E82" } },
+               { value: Math.max(tasks.length - done, .01), name: "待完成", itemStyle: { color: "#E7E0D0" } }] }],
+    });
+  }
+  function renderParentCharts() {
+    const p = prog(), ws = weekSeries();
+    drawChart("chartParentLine", {
+      grid: { left: 30, right: 18, top: 30, bottom: 28 },
+      tooltip: { trigger: "axis" },
+      xAxis: { type: "category", data: ws.map(x => x.label), axisLine: { lineStyle: { color: "#DDD5C2" } }, axisLabel: { color: "#6C7B6F", fontSize: 12 }, axisTick: { show: false } },
+      yAxis: { type: "value", min: 0, splitLine: { lineStyle: { color: "#EDE7D8", type: "dashed" } }, axisLabel: { color: "#6C7B6F", fontSize: 11 } },
+      series: [{ type: "line", smooth: true, symbolSize: 10, data: ws.map(x => x.stars),
+        lineStyle: { color: "#8EB7C4", width: 4 }, itemStyle: { color: "#E9B87D", borderColor: "#C99655", borderWidth: 2 },
+        areaStyle: { color: { type: "linear", x: 0, y: 0, x2: 0, y2: 1, colorStops: [{ offset: 0, color: "rgba(142,183,196,.35)" }, { offset: 1, color: "rgba(142,183,196,.02)" }] } } }],
+    });
+    const st = p.stats || {}, parts = [
+      ["识字", (st.chars || 0) + (st.charQuizOk || 0)], ["数学", st.mathOk || 0], ["英语", st.enOk || 0],
+      ["游戏", (st.memWin || 0) + (st.roleplay || 0) + (st.bonus || 0)], ["共读", st.read || 0],
+    ];
+    drawChart("chartParentPie", {
+      tooltip: { trigger: "item" }, legend: { bottom: 0, textStyle: { color: "#6C7B6F", fontSize: 11 } },
+      series: [{ type: "pie", radius: ["42%", "68%"], center: ["50%", "44%"], avoidLabelOverlap: true,
+        label: { show: false }, data: parts.map((x, i) => ({ value: Math.max(x[1], 1), name: x[0], itemStyle: { color: PALETTE[i] } })) }],
+    });
+  }
+
   /* ---------- 渲染入口 ---------- */
   function render() {
     refreshChrome();
     const v = $("#view");
     v.innerHTML = ({ home: renderHome, chars: renderChars, math: renderMath, english: renderEnglish,
       focus: renderFocus, books: renderBooks, quest: renderQuest, parent: renderParent })[view]();
+    if (view === "home") renderHomeCharts();
+    if (view === "parent") renderParentCharts();
     if (view === "focus" && tab.focus === "color") initColorCanvas();
   }
 
@@ -1034,7 +1179,7 @@
     if (t.dataset.gallery) { showGallery(t.dataset.gallery); return; }
     if (a === "gallery-done") { closePoem(); award(2, "说得真清楚！", "识字"); return; }
     if (a === "gallery-color") { colorSrc = t.dataset.src; closePoem(); setView("focus"); tab.focus = "color"; render(); return; }
-    if (t.dataset.poemShow) { showPoem(t.dataset.poemShow); return; }
+    if (t.dataset.poemShow) { bumpStat("poemRead"); showPoem(t.dataset.poemShow); return; }
     if (a === "poem-close") { closePoem(); return; }
     if (a === "poem-play") { playPoem(); return; }
     if (a === "reader-close") { closeReader(); return; }
@@ -1155,6 +1300,14 @@
       award(+boxResult["星星"] || 3, "亲子挑战完成！", "游戏");
       boxResult = null; render(); return;
     }
+    if (t.dataset.gameCat) { gameCat = t.dataset.gameCat; render(); return; }
+    if (t.dataset.gameDone) {
+      const g = (D.gameLibrary || []).find(x => x["编号"] === t.dataset.gameDone);
+      const d = today(); d.games = d.games || [];
+      if (d.games.includes(g["编号"])) { toast("今天已经玩过这个啦"); return; }
+      d.games.push(g["编号"]); bumpStat("gameLib"); award(+g["星星"] || 3, `${g["名称"]}完成！`, "游戏"); render(); return;
+    }
+    if (t.dataset.stageGo) { setView(t.dataset.stageGo); return; }
     if (t.dataset.role) { roleSel = (D.roleplay || []).find(x => x["情景ID"] === t.dataset.role); render(); return; }
     if (t.dataset.roleDone) {
       const r = (D.roleplay || []).find(x => x["情景ID"] === t.dataset.roleDone);
