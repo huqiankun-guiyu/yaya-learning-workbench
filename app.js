@@ -24,6 +24,8 @@
     mute: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4zM16 9l5 6M21 9l-5 6"/></svg>',
     voice: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',
     noviceice: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M4 4l16 16"/></svg>',
+    full: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
+    close: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 5l14 14M19 5 5 19"/></svg>',
     speaker: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4zM15.5 8.5a5 5 0 0 1 0 7"/></svg>',
     tree: '<svg viewBox="0 0 32 32"><circle cx="16" cy="12" r="9" fill="#7E9E82"/><circle cx="11" cy="15" r="6" fill="#A8C4A4"/><path d="M16 21v8" stroke="#4F6E57" stroke-width="3" stroke-linecap="round"/></svg>',
     flower: '<svg viewBox="0 0 32 32"><circle cx="16" cy="10" r="5" fill="#DDA094"/><circle cx="22" cy="15" r="5" fill="#E9B87D"/><circle cx="19" cy="22" r="5" fill="#DDA094"/><circle cx="12" cy="22" r="5" fill="#E9B87D"/><circle cx="9" cy="15" r="5" fill="#DDA094"/><circle cx="16" cy="16" r="4.5" fill="#F2DFA6"/></svg>',
@@ -200,8 +202,11 @@
         <span class="kid-avatar" style="background:${k.color}">${ICON[k.avatar] || ICON.tree}</span>
         <span><span class="kid-name">${esc(k.name)}</span><span class="kid-meta">${k.age} 岁 · ${k.age >= 5 ? "小树班" : "小芽班"} · ${state.progress[k.id]?.stars || 0}★</span></span>
       </button>`).join("") + `<button class="kid-add" data-act="add-child">＋ 添加孩子</button>`;
-    $("#nav").innerHTML = NAV.map(([id, label, icon]) =>
+    const navHtml = NAV.map(([id, label, icon]) =>
       `<button class="nav-item ${view === id ? "active" : ""}" data-view="${id}">${icon}<span>${label}</span></button>`).join("");
+    $("#nav").innerHTML = navHtml;
+    $("#bottomNav").innerHTML = NAV.map(([id, label, icon]) =>
+      `<button class="${view === id ? "active" : ""}" data-view="${id}">${icon}<span>${label.replace("与故事","").replace("小屋","").replace("乐园","").replace("启蒙","").replace("游戏","").replace("中心","")}</span></button>`).join("");
     const s = state.settings;
     $("#soundBtn").innerHTML = s.sound ? ICON.sound : ICON.mute;
     $("#soundBtn").classList.toggle("off", !s.sound);
@@ -271,6 +276,12 @@
           <div class="bn">${esc(b["名称"])}</div><div class="bd">${esc(b["含义"])}</div></div>`;
       }).join("")}</div>
 
+      <div class="section-title">今天读哪本 <small>点封面直接翻页，支持左右滑动</small></div>
+      <div class="grid grid-4">${(D.books || []).slice(0, 4).map(b => `
+        <div class="card shelf-card" data-open-book="${b.id}"><img class="shelf-cover" src="${b.pages[0].img}" alt="${esc(b.title)}" loading="lazy">
+          <div style="font-size:14px;font-weight:900">${esc(b.title)}</div>
+          <div class="chip" style="margin-top:auto">${b.pages.length} 页 · 点开就读</div></div>`).join("")}</div>
+
       <div class="section-title">今天的护眼小贴士</div>
       <div class="card" style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">
         <div class="task-icon" style="background:var(--sky-soft);color:#3D6573">${ICON.focus}</div>
@@ -311,6 +322,17 @@
         <div class="options">${opts.map(o => `<button class="opt" data-char-ans="${esc(o["汉字"])}" data-target="${esc(target["汉字"])}">${esc(o["汉字"])}</button>`).join("")}</div>
         <div class="feedback" id="feedback"></div>
       </div>`;
+    } else if (t === "pinyin") {
+      const groups = D.pinyin || {}, g = tab.pinyinGroup || "声母";
+      inner = `<div class="stage">
+        <div class="stage-head"><span class="chip sage">拼音屋 · 点一下听发音</span>
+          <span class="chip">${Object.keys(groups).length} 组</span></div>
+        <div class="tabs" style="justify-content:center">${Object.keys(groups).map(k =>
+          `<button class="tab ${g === k ? "active" : ""}" data-pinyin-group="${k}">${k} ${groups[k].length}个</button>`).join("")}</div>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;max-width:680px;margin:18px auto">
+          ${(groups[g] || []).map(x => `<button class="btn lg" style="min-width:86px;font-size:22px" data-act="speak" data-text="${esc(x["读音提示"])}" data-lang="zh-CN">${esc(x["字母"])}</button>`).join("")}
+        </div>
+        <p style="font-size:12px;color:var(--ink-2);margin-top:12px">点拼音字母听对应汉字读音，先听后认，不急着拼读</p></div>`;
     } else {
       if (!pairCards.length) newCharPairs();
       inner = `<div class="stage">
@@ -325,7 +347,7 @@
       </div>`;
     }
     return head("识字乐园", "汉字宝宝来啦", "从开源高频字表挑选适合 3–6 岁的生活常用字，点喇叭听标准读音") +
-      tabsHtml([["card", "学字卡"], ["quiz", "听音选字"], ["pair", "翻卡配对"]], "chars") + inner;
+      tabsHtml([["card", "学字卡"], ["quiz", "听音选字"], ["pair", "翻卡配对"], ["pinyin", "拼音屋"]], "chars") + inner;
   }
   function newCharQuiz() {
     const pool = charPool(), target = pick(pool), others = shuffle(pool.filter(x => x["汉字"] !== target["汉字"])).slice(0, 2);
@@ -369,6 +391,17 @@
       const target = pick(SHAPE_KEYS), others = shuffle(SHAPE_KEYS.filter(s => s !== target)).slice(0, 2);
       return { type: "shape", target, opts: shuffle([target, ...others]) };
     }
+    if (mode === "clock") {
+      const h = 1 + Math.floor(Math.random() * 12), half = child().age >= 5 && Math.random() > .5;
+      const ans = `${h}点${half ? "半" : ""}`, set = new Set([ans]);
+      while (set.size < 3) { const hh = 1 + Math.floor(Math.random() * 12); set.add(`${hh}点${Math.random() > .5 ? "半" : ""}`); }
+      return { type: "clock", h, half, ans, opts: shuffle([...set]) };
+    }
+    if (mode === "money") {
+      const n = 1 + Math.floor(Math.random() * (child().age >= 5 ? 6 : 3)), set = new Set([String(n)]);
+      while (set.size < 3) set.add(String(Math.max(1, n + Math.floor(Math.random() * 5) - 2)));
+      return { type: "money", n, ans: String(n), opts: shuffle([...set]) };
+    }
     const c1 = pick(SHAPE_KEYS), c2 = pick(SHAPE_KEYS.filter(s => s !== c1));
     const seq = child().age >= 5 ? [c1, c1, c2, c1, c1, c2] : [c1, c2, c1, c2, c1, c2];
     return { type: "pattern", pattern: seq.slice(0, 5), ans: seq[5], opts: shuffle([c1, c2]) };
@@ -396,13 +429,32 @@
     } else if (q.type === "shape") {
       body = `<p style="color:var(--ink-2)">找出「${q.target}」</p>
         <div class="options">${q.opts.map(s => `<button class="opt" data-math-ans="${s}">${SHAPES[s]}</button>`).join("")}</div>`;
+    } else if (q.type === "clock") {
+      const ha = (q.h % 12) * 30 + (q.half ? 15 : 0), ma = q.half ? 180 : 0;
+      const ticks = Array.from({ length: 12 }, (_, i) => {
+        const a = i * 30 * Math.PI / 180, x1 = 120 + Math.sin(a) * 84, y1 = 120 - Math.cos(a) * 84,
+              x2 = 120 + Math.sin(a) * 96, y2 = 120 - Math.cos(a) * 96;
+        return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#6C7B6F" stroke-width="3" stroke-linecap="round"/>`;
+      }).join("");
+      body = `<p style="color:var(--ink-2)">钟表上是几点？</p>
+        <svg viewBox="0 0 240 240" width="200" height="200" style="margin:6px auto;display:block">
+          <circle cx="120" cy="120" r="104" fill="#FBF8F0" stroke="#7E9E82" stroke-width="6"/>${ticks}
+          <line x1="120" y1="120" x2="${120 + Math.sin(ha * Math.PI / 180) * 52}" y2="${120 - Math.cos(ha * Math.PI / 180) * 52}" stroke="#34453B" stroke-width="8" stroke-linecap="round"/>
+          <line x1="120" y1="120" x2="${120 + Math.sin(ma * Math.PI / 180) * 78}" y2="${120 - Math.cos(ma * Math.PI / 180) * 78}" stroke="#DDA094" stroke-width="5" stroke-linecap="round"/>
+          <circle cx="120" cy="120" r="7" fill="#E9B87D"/></svg>
+        <div class="count-input">${q.opts.map(o => `<button class="btn lg" data-math-ans="${o}">${o}</button>`).join("")}</div>`;
+    } else if (q.type === "money") {
+      const coin = `<svg class="obj" viewBox="0 0 60 60"><circle cx="30" cy="30" r="24" fill="#F2DFA6" stroke="#C7AC68" stroke-width="3"/><circle cx="30" cy="30" r="18" fill="none" stroke="#C7AC68" stroke-width="1.5"/><text x="30" y="37" text-anchor="middle" font-size="20" font-weight="800" fill="#8A6F2E">1</text></svg>`;
+      body = `<p style="color:var(--ink-2)">数一数，一共有几元？</p>
+        <div class="objects-row">${Array.from({ length: q.n }, () => coin).join("")}</div>
+        <div class="count-input">${q.opts.map(o => `<button class="btn lg" style="min-width:76px" data-math-ans="${o}">${o} 元</button>`).join("")}</div>`;
     } else {
       body = `<p style="color:var(--ink-2)">看规律，下一个是什么形状？</p>
         <div class="objects-row">${q.pattern.map(s => SHAPES[s]).join("")}<span style="font-size:42px;font-weight:900;color:var(--sage-dark)">?</span></div>
         <div class="count-input">${q.opts.map(s => `<button class="btn lg" data-math-ans="${s}">${SHAPES[s]} <span style="font-size:13px">${s}</span></button>`).join("")}</div>`;
     }
     return head("数学游戏", "数字和图形真好玩", `${child().name} 当前难度：${child().age >= 5 ? "10 以内" : "5 以内"}，答对自动升级星星`) +
-      tabsHtml([["count", "数一数"], ["compare", "比大小"], ["calc", "算一算"], ["shape", "图形屋"], ["pattern", "找规律"]], "math") +
+      tabsHtml([["count", "数一数"], ["compare", "比大小"], ["calc", "算一算"], ["shape", "图形屋"], ["pattern", "找规律"], ["clock", "认钟表"], ["money", "认钱币"]], "math") +
       `<div class="stage"><div class="stage-head"><span class="chip sage">本轮答对 ${mathCorrect} 题</span>
         <span class="chip">第 ${mathRound} 题</span></div>${body}<div class="feedback" id="feedback"></div></div>`;
   }
@@ -438,6 +490,19 @@
         <div class="pinyin" style="font-size:22px;margin:14px 0">点「再听一遍」，听听是哪个单词</div>
         <div class="options">${q.opts.map(o => `<button class="opt small" data-en-ans="${esc(o["单词"])}" data-target="${esc(q.target["单词"])}">${esc(o["中文"])}</button>`).join("")}</div>
         <div class="feedback" id="feedback"></div></div>`;
+    } else if (t === "blend") {
+      const w = tab.cvcIdx !== undefined ? (D.cvc || [])[tab.cvcIdx % (D.cvc || []).length] : pick(D.cvc || []);
+      if (!w) { inner = `<div class="stage"><p>暂无拼读词</p></div>`; }
+      else inner = `<div class="stage">
+        <div class="stage-head"><span class="chip sage">自然拼读 · 先听音，再拼起来</span>
+          <button class="btn sky sm" data-act="speak" data-text="${esc(w["单词"])}" data-lang="en-US">${ICON.speaker} 读单词</button></div>
+        <div class="english-word">${esc(w["单词"])}</div>
+        <div class="pinyin" style="font-size:26px;color:var(--apricot);margin-top:8px">${esc(w["拆音"].split("-").join(" · "))}</div>
+        <div class="english-zh">${esc(w["中文"])}</div>
+        <div class="btn-row" style="justify-content:center;margin-top:20px">
+          <button class="btn" data-act="cvc-prev">← 换一个</button>
+          <button class="btn warm" data-act="cvc-say">${ICON.speaker} 慢慢拼读</button>
+          <button class="btn primary" data-act="cvc-next">下一个 →</button></div></div>`;
     } else {
       const L = letterSel || (D.letters || [])[0];
       inner = `<div class="stage">
@@ -450,7 +515,7 @@
         </div></div>`;
     }
     return head("英语启蒙", "磨耳朵，大声跟读", "先听声音再看词，4–6 岁以儿歌、绘本和自然拼读字母音为主，不赶进度") +
-      tabsHtml([["card", "单词卡"], ["quiz", "听音选词"], ["letters", "字母屋"]], "english") + inner;
+      tabsHtml([["card", "单词卡"], ["quiz", "听音选词"], ["letters", "字母屋"], ["blend", "拼一拼"]], "english") + inner;
   }
 
   /* ---------- 专注力小屋 ---------- */
@@ -489,6 +554,15 @@
           ${schulteGrid.map(n => `<button class="${n < schulteNext ? "hit" : ""}" data-schulte="${n}" ${n < schulteNext ? "disabled" : ""}>${n}</button>`).join("")}
         </div>
         <div class="feedback" id="feedback">${schulteNext > schulteN * schulteN ? "全部点完！用了 " + ((Date.now() - schulteStart) / 1000).toFixed(1) + " 秒" : ""}</div></div>`;
+    } else if (t === "color") {
+      const colors = ["#DDA094", "#E9B87D", "#F2DFA6", "#7E9E82", "#8EB7C4", "#C7B3D4", "#A8765B", "#34453B"];
+      inner = `<div class="stage">
+        <div class="stage-head"><span class="chip sage">涂色画板 · 手指或鼠标都能画</span>
+          <div class="btn-row"><button class="btn sm" data-act="color-clear">清空</button><button class="btn sky sm" data-act="color-save">保存作品</button></div></div>
+        <div class="color-tools">${colors.map((c, i) => `<button class="swatch ${i === 0 ? "on" : ""}" data-color="${c}" style="background:${c}" aria-label="颜色 ${c}"></button>`).join("")}
+          <span class="chip">画笔 <input type="range" id="brushSize" min="6" max="36" value="18" style="vertical-align:middle;width:90px"></span></div>
+        <div class="canvas-wrap"><canvas id="colorCanvas" width="720" height="540"></canvas></div>
+        <p style="font-size:12px;color:var(--ink-2);margin-top:10px">底图是一张绘本线稿，试着给它涂上暖暖的颜色吧</p></div>`;
     } else {
       const em = emotionSel || (D.emotions || [])[0];
       inner = `<div class="stage">
@@ -504,22 +578,24 @@
         </div></div>`;
     }
     return head("专注力小屋", "安静下来，玩出专注力", "记忆翻牌、舒尔特方格和情绪练习，每天几分钟，练眼力也练自控力") +
-      tabsHtml([["memory", "记忆翻牌"], ["schulte", "舒尔特方格"], ["emotion", "情绪小站"]], "focus") + inner;
+      tabsHtml([["memory", "记忆翻牌"], ["schulte", "舒尔特方格"], ["emotion", "情绪小站"], ["color", "涂色画板"]], "focus") + inner;
   }
 
   /* ---------- 绘本与故事 ---------- */
   function renderBooks() {
-    const pdfs = (D.resources || []).filter(r => r["目录"] === "04_绘本与阅读" && r["名称"].toLowerCase().endsWith(".pdf"));
-    const t = tab.books || "read";
+    const t = tab.books || "shelf";
     let inner = "";
-    if (t === "read") {
-      inner = `<div class="grid grid-2">${pdfs.map(r => `
-        <div class="card task-card"><div class="task-top"><div class="task-icon" style="background:var(--butter-soft);color:#8A6F2E">${ICON.books}</div>
-          <div><div class="task-title" style="font-size:14px;word-break:break-all">${esc(r["名称"].replace(/-FKB.*|\.pdf/gi, "").replace(/_/g, " "))}</div>
-          <div class="chip" style="margin-top:4px">开放授权绘本 · ${r["大小KB"]} KB</div></div></div>
-          <div class="task-sub">亲子共读：先看图猜故事，再念给小朋友听，读完问一个「你最喜欢哪一页？」</div>
-          <div class="task-foot"><span class="chip star">★ 5</span>
-            <a class="btn primary sm" href="../${encodeURI(r["路径"])}" target="_blank" rel="noopener">打开绘本</a></div></div>`).join("")}</div>`;
+    if (t === "shelf") {
+      const books = D.books || [];
+      inner = `<div class="grid grid-4">${books.map(b => `
+        <div class="card shelf-card" data-open-book="${b.id}">
+          <img class="shelf-cover" src="${b.pages[0].img}" alt="${esc(b.title)}" loading="lazy">
+          <div style="font-size:16px;font-weight:900">${esc(b.title)}</div>
+          <div style="font-size:11px;color:var(--ink-2)">${esc(b.subtitle)}</div>
+          <div class="shelf-badges"><span class="tag sage">${esc(b.kind)}</span><span class="tag">${b.pages.length} 页</span>
+            ${b.colorable ? `<span class="tag clay">可涂色</span>` : ""}<span class="tag sky">云端可用</span></div>
+          <div class="task-foot"><span class="chip star">★ 5 共读</span><button class="btn primary sm" data-open-book="${b.id}">开始阅读</button></div>
+        </div>`).join("")}</div>`;
     } else {
       const list = (D.poems || []).filter(x => parseInt(x["建议年龄"], 10) <= child().age + 1);
       inner = `<div class="grid grid-2">${list.map(x => `
@@ -531,10 +607,51 @@
           <div class="btn-row" style="margin-top:12px">${x["内容"] ? `<button class="btn sky sm" data-act="speak" data-text="${esc(x["内容"])}" data-lang="zh-CN">${ICON.speaker} 朗读</button>` : ""}</div>
         </div>`).join("")}</div>`;
     }
-    return head("绘本与故事", "每天共读十分钟", "本地绘本 PDF 直接打开，古诗可朗读；陪孩子指图、提问，比认字更重要") +
-      tabsHtml([["read", "本地绘本"], ["poems", "古诗与儿歌"]], "books") +
+    return head("绘本与故事", "8 本绘本，点开就能读", "绘本与中文插画故事已内嵌到云端版本，平板/手机无需 PDF 阅读器，左右滑动翻页、点喇叭朗读") +
+      tabsHtml([["shelf", "绘本书架"], ["poems", "古诗与儿歌"]], "books") +
       `<div class="btn-row" style="margin-bottom:16px"><button class="btn warm" data-act="read-check">✓ 今天亲子共读完成 +5★</button>
-        <a class="btn" href="../04_绘本与阅读/" target="_blank" rel="noopener">打开绘本文件夹</a></div>` + inner;
+        <button class="btn sky" data-act="show-guide">共读三步法</button></div>` + inner;
+  }
+
+  let brushColor = "#DDA094", drawing = false, lineImg = null;
+  function initColorCanvas() {
+    const cv = $("#colorCanvas"); if (!cv) return;
+    const ctx = cv.getContext("2d");
+    ctx.fillStyle = "#FBF8F0"; ctx.fillRect(0, 0, cv.width, cv.height);
+    const src = (D.books || []).find(b => b.id === "lulu")?.pages[1]?.img;
+    if (src) {
+      const im = new Image(); im.onload = () => {
+        ctx.save(); ctx.globalAlpha = .8;
+        const r = Math.min(cv.width / im.width, cv.height / im.height);
+        const w = im.width * r, h = im.height * r;
+        ctx.drawImage(im, (cv.width - w) / 2, (cv.height - h) / 2, w, h);
+        ctx.restore(); lineImg = im;
+      }; im.src = src;
+    }
+    const pos = e => {
+      const rect = cv.getBoundingClientRect(), p = e.touches ? e.touches[0] : e;
+      return { x: (p.clientX - rect.left) * cv.width / rect.width, y: (p.clientY - rect.top) * cv.height / rect.height };
+    };
+    const start = e => { e.preventDefault(); drawing = true; const { x, y } = pos(e);
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineCap = "round"; ctx.lineJoin = "round";
+      ctx.strokeStyle = brushColor; ctx.lineWidth = +($("#brushSize")?.value || 18); ctx.lineTo(x + .1, y + .1); ctx.stroke(); };
+    const move = e => { if (!drawing) return; e.preventDefault(); const { x, y } = pos(e); ctx.lineTo(x, y); ctx.stroke(); };
+    const end = () => { drawing = false; };
+    cv.addEventListener("mousedown", start); cv.addEventListener("mousemove", move);
+    window.addEventListener("mouseup", end);
+    cv.addEventListener("touchstart", start, { passive: false });
+    cv.addEventListener("touchmove", move, { passive: false });
+    cv.addEventListener("touchend", end);
+  }
+  function redrawColorBase() {
+    const cv = $("#colorCanvas"); if (!cv) return; const ctx = cv.getContext("2d");
+    ctx.fillStyle = "#FBF8F0"; ctx.fillRect(0, 0, cv.width, cv.height);
+    if (lineImg) {
+      ctx.save(); ctx.globalAlpha = .8;
+      const r = Math.min(cv.width / lineImg.width, cv.height / lineImg.height);
+      ctx.drawImage(lineImg, (cv.width - lineImg.width * r) / 2, (cv.height - lineImg.height * r) / 2, lineImg.width * r, lineImg.height * r);
+      ctx.restore();
+    }
   }
 
   /* ---------- 家长中心 ---------- */
@@ -557,8 +674,25 @@
       return `<div class="list-row"><span class="tag sage">周${wk}</span><div class="grow"><div class="t">${esc(g["名称"])} · ${esc(g["能力"])}</div>
         <div class="d">${esc(g[ageCol])}</div></div><span class="tag">${esc(g["时长"])}</span></div>`;
     }).join("");
+    const weekData = Array.from({ length: 7 }, (_, i) => {
+      const k = dayOffset(i - 6), st = (prog().days[k] || {}).stars || 0;
+      return { k, st, label: "周" + "日一二三四五六"[new Date(k + "T00:00:00").getDay()] };
+    });
+    const maxBar = Math.max(5, ...weekData.map(x => x.st));
+    const chart = `<div class="card"><div style="font-size:14px;font-weight:900;margin-bottom:12px">${esc(child().name)} 近 7 天星星</div>
+      <div style="display:flex;align-items:flex-end;justify-content:space-around;gap:8px;height:130px">${weekData.map(x =>
+        `<div style="flex:1;text-align:center"><div style="font-size:11px;color:var(--ink-2)">${x.st || ""}</div>
+          <div style="height:${Math.max(6, x.st / maxBar * 92)}px;background:${x.st ? "var(--sage)" : "var(--line)"};border-radius:10px 10px 4px 4px;margin:0 auto;max-width:38px"></div>
+          <div style="font-size:11px;color:var(--ink-2);margin-top:5px">${x.label}</div></div>`).join("")}</div></div>`;
+    const rewards = `<div class="card"><div style="font-size:14px;font-weight:900;margin-bottom:8px">星星兑换奖励 <small style="color:var(--ink-2);font-weight:500">（当前 ${prog().stars} ★）</small></div>
+      ${(D.rewards || []).map(r => {
+        const need = parseInt(r["所需星星"], 10);
+        return `<div class="list-row reward-card"><div class="grow"><div class="t">${esc(r["名称"])} <span class="chip star">${esc(r["所需星星"])}</span></div><div class="d">${esc(r["说明"])}</div></div>
+          <button class="btn ${prog().stars >= need ? "warm" : ""} sm" data-redeem="${r["奖励ID"]}" ${prog().stars < need ? "disabled" : ""}>${prog().stars >= need ? "兑换" : "还差 " + (need - prog().stars) + "★"}</button></div>`;
+      }).join("")}</div>`;
     return head("家长中心", "进度、护眼与本地资源库", "两个孩子分开记录；所有内容都在 E 盘，可被其他软件直接读写同步") +
       `<div class="section-title">两个孩子的学习账</div><div class="grid grid-2">${stats}</div>
+      <div class="section-title">成长周报与奖励</div><div class="grid grid-2">${chart}${rewards}</div>
       <div class="section-title">本周亲子游戏计划 <small>按当前孩子年龄自动显示对应难度</small></div><div class="card">${plan}</div>
       <div class="section-title">护眼与互动设置</div>
       <div class="settings-grid">
@@ -599,9 +733,66 @@
     const v = $("#view");
     v.innerHTML = ({ home: renderHome, chars: renderChars, math: renderMath, english: renderEnglish,
       focus: renderFocus, books: renderBooks, parent: renderParent })[view]();
-    if (view === "chars" && (tab.chars || "card") === "quiz") { /* 由用户点「再听一遍」触发朗读，避免自动播放被拦截 */ }
-    if (view === "english" && (tab.english || "card") === "quiz") { /* 同上 */ }
+    if (view === "focus" && tab.focus === "color") initColorCanvas();
   }
+
+  function toggleFull() {
+    try {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+      else document.exitFullscreen?.();
+    } catch (e) { toast("当前浏览器不支持全屏"); }
+  }
+
+  /* ---------- 绘本阅读器（内嵌 WebP 页，平板/手机可直接翻页） ---------- */
+  let readerBook = null, readerPage = 0, readerTouchX = null;
+  function openReader(id) {
+    readerBook = (D.books || []).find(b => b.id === id); if (!readerBook) return;
+    readerPage = 0; renderReader(); document.body.style.overflow = "hidden";
+    if ("speechSynthesis" in window) speechSynthesis.cancel();
+  }
+  function renderReader() {
+    const b = readerBook, p = b.pages[readerPage], total = b.pages.length;
+    const el = $("#reader"); el.hidden = false;
+    el.innerHTML = `<div class="reader-head">
+        <button class="btn sm" data-act="reader-close">← 返回书架</button>
+        <div class="reader-title">${esc(b.title)} · ${readerPage + 1}/${total}</div>
+        <div class="btn-row"><button class="btn sky sm" data-act="reader-say">${ICON.speaker} 朗读</button>
+          <button class="icon-btn" data-act="reader-close" aria-label="关闭">${ICON.close}</button></div>
+      </div>
+      <div class="reader-body">
+        <div class="reader-page" id="readerPage"><img src="${p.img}" alt="${esc(b.title)} 第${readerPage+1}页"></div>
+        <div class="reader-caption">${esc(p.caption || "")}</div>
+      </div>
+      <div class="reader-foot">
+        <button class="btn" data-act="reader-prev" ${readerPage === 0 ? "disabled" : ""}>← 上一页</button>
+        <div class="reader-dots">${b.pages.map((_, i) => `<i class="${i === readerPage ? "on" : ""}"></i>`).join("")}</div>
+        <button class="btn primary" data-act="reader-next" ${readerPage === total - 1 ? "disabled" : ""}>下一页 →</button>
+        ${b.colorable ? `<button class="btn warm" data-act="open-color" data-src="${p.img}">涂一涂</button>` : ""}
+        <button class="btn soft" data-act="read-check">✓ 共读打卡 +5★</button>
+      </div>`;
+    const pageEl = $("#readerPage");
+    pageEl.addEventListener("touchstart", e => { readerTouchX = e.changedTouches[0].clientX; }, { passive: true });
+    pageEl.addEventListener("touchend", e => {
+      if (readerTouchX === null) return;
+      const dx = e.changedTouches[0].clientX - readerTouchX; readerTouchX = null;
+      if (dx < -45) readerGo(1); else if (dx > 45) readerGo(-1);
+    }, { passive: true });
+  }
+  function readerGo(d) {
+    if (!readerBook) return;
+    const n = readerPage + d;
+    if (n < 0 || n >= readerBook.pages.length) return;
+    readerPage = n; renderReader();
+    if (state.settings.voice && readerBook.pages[n].caption) speak(readerBook.pages[n].caption, "zh-CN");
+  }
+  function closeReader() { $("#reader").hidden = true; $("#reader").innerHTML = ""; readerBook = null; document.body.style.overflow = "";
+    if ("speechSynthesis" in window) speechSynthesis.cancel(); }
+  document.addEventListener("keydown", e => {
+    if ($("#reader").hidden) return;
+    if (e.key === "ArrowRight") readerGo(1);
+    if (e.key === "ArrowLeft") readerGo(-1);
+    if (e.key === "Escape") closeReader();
+  });
 
   /* ---------- 护眼计时 ---------- */
   function eyeTick() {
@@ -637,7 +828,7 @@
 
   /* ---------- 事件 ---------- */
   document.addEventListener("click", e => {
-    const t = e.target.closest("button, a[data-act]");
+    const t = e.target.closest("button, a[data-act], [data-open-book]");
     if (!t) return;
     if (t.dataset.view) { setView(t.dataset.view); return; }
     if (t.dataset.child) { state.activeChildId = t.dataset.child; save(); refreshChrome(); render(); return; }
@@ -650,6 +841,7 @@
     if (t.id === "eyeTimerBtn") { toggleEye(); return; }
     if (t.id === "soundBtn") { state.settings.sound = !state.settings.sound; save(); refreshChrome(); if (state.settings.sound) chime(); return; }
     if (t.id === "voiceBtn") { state.settings.voice = !state.settings.voice; save(); refreshChrome(); if (!state.settings.voice && "speechSynthesis" in window) speechSynthesis.cancel(); return; }
+    if (t.id === "fullBtn") { toggleFull(); return; }
     handleAction(t);
   });
 
@@ -657,6 +849,23 @@
     const a = t.dataset.act;
     if (a === "speak") { speak(t.dataset.text, t.dataset.lang || "zh-CN"); return; }
     if (a === "quick-start") { setView("chars"); return; }
+    if (t.dataset.openBook) { openReader(t.dataset.openBook); return; }
+    if (a === "reader-close") { closeReader(); return; }
+    if (a === "reader-prev") { readerGo(-1); return; }
+    if (a === "reader-next") { readerGo(1); return; }
+    if (a === "reader-say") { if (readerBook) speak(readerBook.pages[readerPage].caption || readerBook.title, "zh-CN"); return; }
+    if (a === "show-guide") { openModal(`<div class="eyebrow">共读三步法</div><h3>陪孩子读绘本</h3>
+      <p><b>1 先看图</b>：不急着念字，问「你看到了什么」。<br><b>2 再念故事</b>：慢读，遇到重复句等孩子接话。<br><b>3 聊一句</b>：读完只问「最喜欢哪一页？」</p>
+      <button class="btn primary" data-act="close-modal">知道啦</button>`); return; }
+    if (t.dataset.pinyinGroup) { tab.pinyinGroup = t.dataset.pinyinGroup; render(); return; }
+    if (t.dataset.color) { brushColor = t.dataset.color; $$(".swatch").forEach(s => s.classList.toggle("on", s === t)); return; }
+    if (a === "color-clear") { redrawColorBase(); toast("画板已清空"); return; }
+    if (a === "color-save") {
+      const cv = $("#colorCanvas"); if (!cv) return;
+      const link = document.createElement("a"); link.download = `芽芽涂色_${dayKey()}.png`; link.href = cv.toDataURL("image/png"); link.click();
+      award(2, "作品保存啦！"); return;
+    }
+    if (a === "open-color") { setView("focus"); tab.focus = "color"; render(); return; }
     if (t.dataset.openTask) {
       const map = { "识字": "chars", "数学": "math", "英语": "english", "专注": "focus", "阅读": "books", "习惯": "home", "游戏": "focus" };
       setView(map[t.dataset.openTask] || "home"); return;
@@ -683,7 +892,8 @@
     /* 数学 */
     if (t.dataset.mathAns) {
       const q = mathQ, val = t.dataset.mathAns;
-      const ok = q.type === "count" ? +val === q.n : q.type === "compare" ? val === q.sign : q.type === "calc" ? +val === q.ans : val === (q.type === "shape" ? q.target : q.ans);
+      const ok = ["clock", "money", "shape", "pattern"].includes(q.type) ? val === q.ans
+        : q.type === "count" ? +val === q.n : q.type === "compare" ? val === q.sign : +val === q.ans;
       const f = $("#feedback");
       if (ok) { t.classList.add("ok"); f.textContent = pick(PRAISE); mathCorrect++; bumpStat("mathOk");
         if (mathCorrect % 3 === 0) award(2, "连续答对 3 题！");
@@ -714,6 +924,8 @@
       return;
     }
     if (t.dataset.letter) { letterSel = (D.letters || []).find(x => x["字母"] === t.dataset.letter); speak(`${letterSel["字母"]}, ${letterSel["例词"].split(" ")[0]}`, "en-US"); render(); return; }
+    if (a === "cvc-prev" || a === "cvc-next") { tab.cvcIdx = ((tab.cvcIdx || 0) + (a === "cvc-next" ? 1 : -1) + (D.cvc || []).length) % (D.cvc || []).length; render(); return; }
+    if (a === "cvc-say") { const w = (D.cvc || [])[tab.cvcIdx || 0]; if (w) speak(w["拆音"].split("-").join(", ") + ", " + w["单词"], "en-US"); return; }
     /* 专注 */
     if (a === "mem-reset") { newMemory(); render(); return; }
     if (t.dataset.mem !== undefined) handleMemoryFlip(+t.dataset.mem);
@@ -736,6 +948,12 @@
       save(); refreshChrome(); toast("设置已保存"); return;
     }
     if (t.dataset.toggle) { state.settings[t.dataset.toggle] = !state.settings[t.dataset.toggle]; save(); refreshChrome(); return; }
+    if (t.dataset.redeem) {
+      const r = (D.rewards || []).find(x => x["奖励ID"] === t.dataset.redeem), need = parseInt(r?.["所需星星"], 10) || 0;
+      const p = prog(); if (p.stars < need) { toast("星星还不够哦"); return; }
+      p.stars -= need; p.redeemed = p.redeemed || []; p.redeemed.push({ id: r["奖励ID"], name: r["名称"], at: dayKey() });
+      save(); refreshChrome(); render(); chime(true); flyStars(3); toast(`已兑换「${r["名称"]}」`); return;
+    }
     if (a === "export") { exportProgress(); return; }
     if (a === "import") { $("#importFile").click(); return; }
     if (a === "rest-done") { closeModal(); award(2, "眼睛休息好了！"); eyeLeft = state.settings.eyeMinutes * 60; eyeRunning = false; clearInterval(eyeInterval); refreshChrome(); return; }

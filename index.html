@@ -2,7 +2,13 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#F6F2E7">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="芽芽工作台">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="assets/icon.png">
 <title>芽芽学习工作台 · 3-6 岁亲子辅导</title>
 <link rel="stylesheet" href="styles.css">
 </head>
@@ -54,12 +60,15 @@
         </div>
         <button class="icon-btn" id="soundBtn" title="音效开关" aria-label="音效开关"></button>
         <button class="icon-btn" id="voiceBtn" title="朗读开关" aria-label="朗读开关"></button>
+        <button class="icon-btn" id="fullBtn" title="全屏/退出全屏" aria-label="全屏切换"></button>
       </div>
     </header>
 
     <main class="main" id="view" tabindex="-1"></main>
   </div>
 </div>
+<nav class="bottom-nav" id="bottomNav" aria-label="底部导航"></nav>
+<div class="reader" id="reader" hidden></div>
 
 <div class="overlay" id="overlay" hidden></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>

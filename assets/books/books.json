@@ -1,0 +1,472 @@
+{
+  "schema": "kid-workbench-books/1.0",
+  "books": [
+    {
+      "id": "tortoise",
+      "title": "龟兔赛跑",
+      "subtitle": "The Tortoise and the Hare · 三语对照",
+      "zh": true,
+      "age": "3-6岁",
+      "kind": "经典故事",
+      "colorable": false,
+      "captions": [
+        "封面：龟兔赛跑（英文／德文／土耳其文三语）",
+        "兔子跑得快，乌龟爬得慢，今天它们要比赛啦。",
+        "兔子说：「你肯定追不上我！」乌龟笑了笑，没有说话。",
+        "哨声一响，兔子「嗖」地一下跑远了。",
+        "乌龟一步一步，慢慢往前爬。",
+        "兔子回头一看，乌龟还在后面，心想：先睡一觉吧。",
+        "大树下，兔子躺下来，很快就睡着了。",
+        "乌龟没有停下，继续一步一步往前爬。",
+        "太阳慢慢落山，乌龟爬过了兔子身边。",
+        "兔子还在呼呼大睡，做着得第一名的梦。",
+        "乌龟快到终点啦，小动物们都为它加油！",
+        "乌龟先到了终点，赢的是坚持不放弃的它。",
+        "兔子醒来赶到终点，脸红了：「我不该骄傲。」",
+        "故事告诉我们：慢慢来、不放弃，也能到终点。"
+      ],
+      "source": "Free Kids Books（CC 授权）",
+      "pages": [
+        {
+          "img": "assets/books/tortoise/p01.webp",
+          "caption": "封面：龟兔赛跑（英文／德文／土耳其文三语）"
+        },
+        {
+          "img": "assets/books/tortoise/p02.webp",
+          "caption": "兔子跑得快，乌龟爬得慢，今天它们要比赛啦。"
+        },
+        {
+          "img": "assets/books/tortoise/p03.webp",
+          "caption": "兔子说：「你肯定追不上我！」乌龟笑了笑，没有说话。"
+        },
+        {
+          "img": "assets/books/tortoise/p04.webp",
+          "caption": "哨声一响，兔子「嗖」地一下跑远了。"
+        },
+        {
+          "img": "assets/books/tortoise/p05.webp",
+          "caption": "乌龟一步一步，慢慢往前爬。"
+        },
+        {
+          "img": "assets/books/tortoise/p06.webp",
+          "caption": "兔子回头一看，乌龟还在后面，心想：先睡一觉吧。"
+        },
+        {
+          "img": "assets/books/tortoise/p07.webp",
+          "caption": "大树下，兔子躺下来，很快就睡着了。"
+        },
+        {
+          "img": "assets/books/tortoise/p08.webp",
+          "caption": "乌龟没有停下，继续一步一步往前爬。"
+        },
+        {
+          "img": "assets/books/tortoise/p09.webp",
+          "caption": "太阳慢慢落山，乌龟爬过了兔子身边。"
+        },
+        {
+          "img": "assets/books/tortoise/p10.webp",
+          "caption": "兔子还在呼呼大睡，做着得第一名的梦。"
+        },
+        {
+          "img": "assets/books/tortoise/p11.webp",
+          "caption": "乌龟快到终点啦，小动物们都为它加油！"
+        },
+        {
+          "img": "assets/books/tortoise/p12.webp",
+          "caption": "乌龟先到了终点，赢的是坚持不放弃的它。"
+        },
+        {
+          "img": "assets/books/tortoise/p13.webp",
+          "caption": "兔子醒来赶到终点，脸红了：「我不该骄傲。」"
+        },
+        {
+          "img": "assets/books/tortoise/p14.webp",
+          "caption": "故事告诉我们：慢慢来、不放弃，也能到终点。"
+        }
+      ]
+    },
+    {
+      "id": "rocket",
+      "title": "我的第一枚火箭",
+      "subtitle": "My First Rocket Share",
+      "zh": true,
+      "age": "4-6岁",
+      "kind": "科普与分享",
+      "colorable": false,
+      "captions": [
+        "封面：我的第一枚火箭",
+        "两个小朋友仰望夜空，想造一枚自己的小火箭。",
+        "火箭需要很多零件，大家一起想办法。",
+        "把零花钱存起来，一点点攒。",
+        "爸爸说：「先画一张设计图吧。」",
+        "画好翅膀，画好窗户，火箭越来越像啦。",
+        "数一数，我们攒了多少颗小星星？",
+        "夜空里，火箭带着梦想飞起来了。",
+        "飞过云朵，飞过月亮，飞过亮晶晶的星星。",
+        "每个人出一点点，就能一起完成大事情。",
+        "分享不是变少，而是让快乐变多。",
+        "妈妈笑着说：「你们真会合作！」",
+        "造火箭也要慢慢来，一步一步检查。",
+        "第一次试飞，火箭只飞了一小段。",
+        "没关系，调整一下再试一次！",
+        "第二次，火箭飞得又高又稳。",
+        "和小伙伴一起庆祝，分享甜甜的成果。",
+        "故事告诉我们：储蓄、合作、分享，都很棒。"
+      ],
+      "source": "Free Kids Books（CC 授权）",
+      "pages": [
+        {
+          "img": "assets/books/rocket/p01.webp",
+          "caption": "封面：我的第一枚火箭"
+        },
+        {
+          "img": "assets/books/rocket/p02.webp",
+          "caption": "两个小朋友仰望夜空，想造一枚自己的小火箭。"
+        },
+        {
+          "img": "assets/books/rocket/p03.webp",
+          "caption": "火箭需要很多零件，大家一起想办法。"
+        },
+        {
+          "img": "assets/books/rocket/p04.webp",
+          "caption": "把零花钱存起来，一点点攒。"
+        },
+        {
+          "img": "assets/books/rocket/p05.webp",
+          "caption": "爸爸说：「先画一张设计图吧。」"
+        },
+        {
+          "img": "assets/books/rocket/p06.webp",
+          "caption": "画好翅膀，画好窗户，火箭越来越像啦。"
+        },
+        {
+          "img": "assets/books/rocket/p07.webp",
+          "caption": "数一数，我们攒了多少颗小星星？"
+        },
+        {
+          "img": "assets/books/rocket/p08.webp",
+          "caption": "夜空里，火箭带着梦想飞起来了。"
+        },
+        {
+          "img": "assets/books/rocket/p09.webp",
+          "caption": "飞过云朵，飞过月亮，飞过亮晶晶的星星。"
+        },
+        {
+          "img": "assets/books/rocket/p10.webp",
+          "caption": "每个人出一点点，就能一起完成大事情。"
+        },
+        {
+          "img": "assets/books/rocket/p11.webp",
+          "caption": "分享不是变少，而是让快乐变多。"
+        },
+        {
+          "img": "assets/books/rocket/p12.webp",
+          "caption": "妈妈笑着说：「你们真会合作！」"
+        },
+        {
+          "img": "assets/books/rocket/p13.webp",
+          "caption": "造火箭也要慢慢来，一步一步检查。"
+        },
+        {
+          "img": "assets/books/rocket/p14.webp",
+          "caption": "第一次试飞，火箭只飞了一小段。"
+        },
+        {
+          "img": "assets/books/rocket/p15.webp",
+          "caption": "没关系，调整一下再试一次！"
+        },
+        {
+          "img": "assets/books/rocket/p16.webp",
+          "caption": "第二次，火箭飞得又高又稳。"
+        },
+        {
+          "img": "assets/books/rocket/p17.webp",
+          "caption": "和小伙伴一起庆祝，分享甜甜的成果。"
+        },
+        {
+          "img": "assets/books/rocket/p18.webp",
+          "caption": "故事告诉我们：储蓄、合作、分享，都很棒。"
+        }
+      ]
+    },
+    {
+      "id": "lulu",
+      "title": "露露和消失的摇篮曲",
+      "subtitle": "Lulu and the Lost Lullaby · 涂色绘本",
+      "zh": true,
+      "age": "3-6岁",
+      "kind": "涂色故事",
+      "colorable": true,
+      "captions": [
+        "封面：露露和消失的摇篮曲（可以涂色哦）",
+        "夜晚来了，露露提着小灯出门去找摇篮曲。",
+        "露露问邻居：「你听见摇篮曲了吗？」",
+        "街上静悄悄的，露露继续往前走。",
+        "大树下，露露听见了轻轻的歌声。",
+        "她帮小宝宝盖好被子，歌声又回来了。",
+        "原来摇篮曲藏在温柔的帮忙里。",
+        "妈妈轻轻哼着歌，露露安心地闭上眼睛。",
+        "晚安，小镇；晚安，小灯。",
+        "涂一涂：给露露的小灯涂上暖暖的颜色吧！"
+      ],
+      "source": "Free Kids Books（CC 授权）",
+      "pages": [
+        {
+          "img": "assets/books/lulu/p01.webp",
+          "caption": "封面：露露和消失的摇篮曲（可以涂色哦）"
+        },
+        {
+          "img": "assets/books/lulu/p02.webp",
+          "caption": "夜晚来了，露露提着小灯出门去找摇篮曲。"
+        },
+        {
+          "img": "assets/books/lulu/p03.webp",
+          "caption": "露露问邻居：「你听见摇篮曲了吗？」"
+        },
+        {
+          "img": "assets/books/lulu/p04.webp",
+          "caption": "街上静悄悄的，露露继续往前走。"
+        },
+        {
+          "img": "assets/books/lulu/p05.webp",
+          "caption": "大树下，露露听见了轻轻的歌声。"
+        },
+        {
+          "img": "assets/books/lulu/p06.webp",
+          "caption": "她帮小宝宝盖好被子，歌声又回来了。"
+        },
+        {
+          "img": "assets/books/lulu/p07.webp",
+          "caption": "原来摇篮曲藏在温柔的帮忙里。"
+        },
+        {
+          "img": "assets/books/lulu/p08.webp",
+          "caption": "妈妈轻轻哼着歌，露露安心地闭上眼睛。"
+        },
+        {
+          "img": "assets/books/lulu/p09.webp",
+          "caption": "晚安，小镇；晚安，小灯。"
+        },
+        {
+          "img": "assets/books/lulu/p10.webp",
+          "caption": "涂一涂：给露露的小灯涂上暖暖的颜色吧！"
+        }
+      ]
+    },
+    {
+      "id": "roots",
+      "title": "小刺猬的睡前故事",
+      "subtitle": "Little Roots · 10 Gentle Bedtime Stories",
+      "zh": true,
+      "age": "3-6岁",
+      "kind": "睡前故事",
+      "colorable": false,
+      "captions": [
+        "封面：小刺猬的十个温柔睡前故事",
+        "池塘边，小刺猬静静看着月亮，准备进入梦乡。",
+        "小鸭子跟着妈妈，在芦苇丛里学游泳。",
+        "夜色里的池塘倒映着星星，轻轻的，静静的。",
+        "小刺猬在草丛里找到了一颗红红的草莓。",
+        "晚风轻轻吹，小刺猬靠在妈妈身边听故事。",
+        "鸟窝里，鸟宝宝安静地睡着了。",
+        "小水獭趴在睡莲叶上，看月亮慢慢升起。",
+        "小兔子和小乌龟在桥边互相说晚安。",
+        "小刺猬蜷成一个小球，做起了甜甜的梦。",
+        "月光下，小乌龟慢慢爬回自己的小窝。",
+        "兔妈妈轻轻吻了吻洞口，小兔子睡得正香。",
+        "夜晚过去，明天又会有新的小小冒险。"
+      ],
+      "source": "Free Kids Books（CC 授权）",
+      "pages": [
+        {
+          "img": "assets/books/roots/p01.webp",
+          "caption": "封面：小刺猬的十个温柔睡前故事"
+        },
+        {
+          "img": "assets/books/roots/p02.webp",
+          "caption": "池塘边，小刺猬静静看着月亮，准备进入梦乡。"
+        },
+        {
+          "img": "assets/books/roots/p03.webp",
+          "caption": "小鸭子跟着妈妈，在芦苇丛里学游泳。"
+        },
+        {
+          "img": "assets/books/roots/p04.webp",
+          "caption": "夜色里的池塘倒映着星星，轻轻的，静静的。"
+        },
+        {
+          "img": "assets/books/roots/p05.webp",
+          "caption": "小刺猬在草丛里找到了一颗红红的草莓。"
+        },
+        {
+          "img": "assets/books/roots/p06.webp",
+          "caption": "晚风轻轻吹，小刺猬靠在妈妈身边听故事。"
+        },
+        {
+          "img": "assets/books/roots/p07.webp",
+          "caption": "鸟窝里，鸟宝宝安静地睡着了。"
+        },
+        {
+          "img": "assets/books/roots/p08.webp",
+          "caption": "小水獭趴在睡莲叶上，看月亮慢慢升起。"
+        },
+        {
+          "img": "assets/books/roots/p09.webp",
+          "caption": "小兔子和小乌龟在桥边互相说晚安。"
+        },
+        {
+          "img": "assets/books/roots/p10.webp",
+          "caption": "小刺猬蜷成一个小球，做起了甜甜的梦。"
+        },
+        {
+          "img": "assets/books/roots/p11.webp",
+          "caption": "月光下，小乌龟慢慢爬回自己的小窝。"
+        },
+        {
+          "img": "assets/books/roots/p12.webp",
+          "caption": "兔妈妈轻轻吻了吻洞口，小兔子睡得正香。"
+        },
+        {
+          "img": "assets/books/roots/p13.webp",
+          "caption": "夜晚过去，明天又会有新的小小冒险。"
+        }
+      ]
+    },
+    {
+      "id": "zh_tortoise",
+      "title": "龟兔赛跑（中文）",
+      "subtitle": "坚持比跑得快更重要",
+      "zh": true,
+      "age": "3-6岁",
+      "kind": "中文故事",
+      "colorable": false,
+      "custom": true,
+      "source": "伊索寓言改编 · 本工作台插画",
+      "pages": [
+        {
+          "img": "assets/books/covers/tortoise_hare.webp",
+          "caption": "森林里，小兔子跑得飞快，小乌龟爬得很慢。今天，它们要赛跑啦！"
+        },
+        {
+          "img": "assets/books/covers/tortoise_hare.webp",
+          "caption": "小兔子骄傲地说：「你肯定追不上我！」小乌龟笑了笑，没说话。"
+        },
+        {
+          "img": "assets/books/covers/scene_tortoise.webp",
+          "caption": "哨声一响，小兔子「嗖」地一下跑得没影了。"
+        },
+        {
+          "img": "assets/books/covers/scene_tortoise.webp",
+          "caption": "小乌龟一步一步往前爬，一步也不肯停。"
+        },
+        {
+          "img": "assets/books/covers/scene_tortoise.webp",
+          "caption": "小兔子回头一看，心想：「反正它那么慢，我先睡一觉吧。」"
+        },
+        {
+          "img": "assets/books/covers/tortoise_hare.webp",
+          "caption": "等小兔子睡醒，小乌龟已经站上了领奖台。坚持不放弃，真的了不起！"
+        }
+      ]
+    },
+    {
+      "id": "zh_crow",
+      "title": "乌鸦喝水（中文）",
+      "subtitle": "动动脑筋想办法",
+      "zh": true,
+      "age": "3-6岁",
+      "kind": "中文故事",
+      "colorable": false,
+      "custom": true,
+      "source": "伊索寓言改编 · 本工作台插画",
+      "pages": [
+        {
+          "img": "assets/books/covers/crow_water.webp",
+          "caption": "一只小乌鸦口渴了，到处找水喝。"
+        },
+        {
+          "img": "assets/books/covers/crow_water.webp",
+          "caption": "它找到一个大水罐，可是水太少了，嘴巴够不着。"
+        },
+        {
+          "img": "assets/books/covers/scene_crow.webp",
+          "caption": "小乌鸦看见旁边有许多小石子，想出了一个好办法。"
+        },
+        {
+          "img": "assets/books/covers/scene_crow.webp",
+          "caption": "它把小石子一颗一颗放进罐子里。"
+        },
+        {
+          "img": "assets/books/covers/crow_water.webp",
+          "caption": "水慢慢升高了！小乌鸦终于喝到了水，开心地飞走了。"
+        }
+      ]
+    },
+    {
+      "id": "zh_horse",
+      "title": "小马过河（中文）",
+      "subtitle": "自己试一试才知道",
+      "zh": true,
+      "age": "3-6岁",
+      "kind": "中文故事",
+      "colorable": false,
+      "custom": true,
+      "source": "经典民间故事改编 · 本工作台插画",
+      "pages": [
+        {
+          "img": "assets/books/covers/little_horse.webp",
+          "caption": "小马要帮妈妈把麦子送到河对岸。"
+        },
+        {
+          "img": "assets/books/covers/scene_horse.webp",
+          "caption": "松鼠说：「河水很深，会淹死人的！」"
+        },
+        {
+          "img": "assets/books/covers/scene_horse.webp",
+          "caption": "老牛说：「河水很浅，才到我的小腿呢。」"
+        },
+        {
+          "img": "assets/books/covers/little_horse.webp",
+          "caption": "妈妈笑着说：「光听别人说不行，自己下河试试吧。」"
+        },
+        {
+          "img": "assets/books/covers/scene_horse.webp",
+          "caption": "小马小心地走进河里：原来河水既不像松鼠说的那么深，也不像老牛说的那么浅。"
+        }
+      ]
+    },
+    {
+      "id": "zh_turnip",
+      "title": "拔萝卜（中文）",
+      "subtitle": "人多力量大",
+      "zh": true,
+      "age": "3-5岁",
+      "kind": "中文故事",
+      "colorable": false,
+      "custom": true,
+      "source": "经典民间故事改编 · 本工作台插画",
+      "pages": [
+        {
+          "img": "assets/books/covers/pull_turnip.webp",
+          "caption": "老爷爷种了一个大萝卜，萝卜长得又大又甜！"
+        },
+        {
+          "img": "assets/books/covers/pull_turnip.webp",
+          "caption": "老爷爷用力拔呀拔，拔不动。"
+        },
+        {
+          "img": "assets/books/covers/scene_turnip.webp",
+          "caption": "老奶奶来帮忙，小狗来帮忙，小猫也来帮忙。"
+        },
+        {
+          "img": "assets/books/covers/scene_turnip.webp",
+          "caption": "「嘿哟、嘿哟！」大家一起用力拔。"
+        },
+        {
+          "img": "assets/books/covers/pull_turnip.webp",
+          "caption": "「噗」的一声，大萝卜拔出来啦！一起分享真开心。"
+        }
+      ]
+    }
+  ]
+}
