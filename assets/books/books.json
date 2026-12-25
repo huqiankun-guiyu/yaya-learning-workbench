@@ -467,6 +467,142 @@
           "caption": "「噗」的一声，大萝卜拔出来啦！一起分享真开心。"
         }
       ]
+    },
+    {
+      "id": "zh_pigs",
+      "title": "三只小猪（中文）",
+      "subtitle": "认真做事最结实",
+      "zh": true,
+      "age": "3-6岁",
+      "kind": "中文故事",
+      "colorable": false,
+      "custom": true,
+      "source": "经典童话改编 · 本工作台插画",
+      "pages": [
+        {
+          "img": "assets/books/covers/c_three_pigs.webp",
+          "caption": "猪妈妈让三只小猪各自盖一间小房子。"
+        },
+        {
+          "img": "assets/books/covers/c_three_pigs.webp",
+          "caption": "老大用稻草，老二用木头，很快就盖好了，跑去玩啦。"
+        },
+        {
+          "img": "assets/books/covers/s_three_pigs.webp",
+          "caption": "老三一块砖一块砖地砌，累得满头汗，房子又结实又暖和。"
+        },
+        {
+          "img": "assets/books/covers/s_three_pigs.webp",
+          "caption": "大灰狼来了，轻轻一吹，草房子和木房子就倒了。"
+        },
+        {
+          "img": "assets/books/covers/s_three_pigs.webp",
+          "caption": "三只小猪躲进砖房子，大灰狼怎么吹也吹不动。"
+        },
+        {
+          "img": "assets/books/covers/c_three_pigs.webp",
+          "caption": "认真做事不偷懒，才能保护自己和家人。"
+        }
+      ]
+    },
+    {
+      "id": "zh_duck",
+      "title": "丑小鸭（中文）",
+      "subtitle": "慢慢长大，做自己就好",
+      "zh": true,
+      "age": "4-6岁",
+      "kind": "中文故事",
+      "colorable": false,
+      "custom": true,
+      "source": "安徒生童话改编 · 本工作台插画",
+      "pages": [
+        {
+          "img": "assets/books/covers/c_ugly_duck.webp",
+          "caption": "鸭妈妈孵出一只灰灰的小鸭，大家叫他「丑小鸭」。"
+        },
+        {
+          "img": "assets/books/covers/c_ugly_duck.webp",
+          "caption": "别的小鸭不爱和他玩，丑小鸭一个人来到池塘边。"
+        },
+        {
+          "img": "assets/books/covers/s_ugly_duck.webp",
+          "caption": "冬天很冷，他藏在芦苇丛里，心里有点难过。"
+        },
+        {
+          "img": "assets/books/covers/s_ugly_duck.webp",
+          "caption": "春天来了，丑小鸭游到湖上，看见水里的倒影愣住了。"
+        },
+        {
+          "img": "assets/books/covers/s_ugly_duck.webp",
+          "caption": "原来他已经长成一只漂亮的大白天鹅啦！"
+        }
+      ]
+    },
+    {
+      "id": "zh_bear",
+      "title": "小熊的蜂蜜罐（中文）",
+      "subtitle": "分享让甜味变多",
+      "zh": true,
+      "age": "3-5岁",
+      "kind": "中文故事",
+      "colorable": false,
+      "custom": true,
+      "source": "原创睡前故事 · 本工作台插画",
+      "pages": [
+        {
+          "img": "assets/books/covers/c_honey_bear.webp",
+          "caption": "小熊有一罐金黄色的蜂蜜，闻起来甜甜的。"
+        },
+        {
+          "img": "assets/books/covers/s_honey_bear.webp",
+          "caption": "小兔子路过，肚子咕咕叫，小熊分给她一小勺。"
+        },
+        {
+          "img": "assets/books/covers/s_honey_bear.webp",
+          "caption": "小蜜蜂飞来，小熊也留了一点点给它。"
+        },
+        {
+          "img": "assets/books/covers/s_honey_bear.webp",
+          "caption": "大家一起在草地上野餐，蜂蜜好像更甜了。"
+        },
+        {
+          "img": "assets/books/covers/c_honey_bear.webp",
+          "caption": "原来好东西分给朋友，快乐会变得更多！"
+        }
+      ]
+    },
+    {
+      "id": "zh_seed",
+      "title": "小种子去旅行（中文）",
+      "subtitle": "一颗种子的成长",
+      "zh": true,
+      "age": "3-5岁",
+      "kind": "中文科普",
+      "colorable": false,
+      "custom": true,
+      "source": "原创自然科普故事 · 本工作台插画",
+      "pages": [
+        {
+          "img": "assets/books/covers/c_seed.webp",
+          "caption": "风一吹，小种子撑着白白的小伞出发啦。"
+        },
+        {
+          "img": "assets/books/covers/c_seed.webp",
+          "caption": "它飞过山坡，飞过小河，落在软软的泥土里。"
+        },
+        {
+          "img": "assets/books/covers/s_seed.webp",
+          "caption": "太阳暖暖照，雨水轻轻下，小种子睡醒了。"
+        },
+        {
+          "img": "assets/books/covers/s_seed.webp",
+          "caption": "冒出两片嫩绿的小叶子，慢慢长高啦。"
+        },
+        {
+          "img": "assets/books/covers/s_seed.webp",
+          "caption": "到了春天，小种子开出一朵金黄色的小花！"
+        }
+      ]
     }
   ]
 }

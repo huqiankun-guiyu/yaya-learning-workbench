@@ -599,16 +599,20 @@
     } else {
       const list = (D.poems || []).filter(x => parseInt(x["建议年龄"], 10) <= child().age + 1);
       inner = `<div class="grid grid-2">${list.map(x => `
-        <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
-          <div style="font-size:16px;font-weight:900">${esc(x["标题"])} <span class="tag ${x["类型"] === "古诗" ? "sage" : "sky"}">${esc(x["类型"])}</span></div>
-          <span class="chip">${esc(x["建议年龄"])}</span></div>
-          ${x["内容"] ? `<p style="font-size:14px;line-height:1.9;color:var(--ink);margin:10px 0">${esc(x["内容"])}</p>` : ""}
-          <div style="font-size:12px;color:var(--ink-2);line-height:1.6">亲子玩法：${esc(x["亲子玩法"])}</div>
-          <div class="btn-row" style="margin-top:12px">${x["内容"] ? `<button class="btn sky sm" data-act="speak" data-text="${esc(x["内容"])}" data-lang="zh-CN">${ICON.speaker} 朗读</button>` : ""}</div>
+        <div class="card">${x["配图"] ? `<img class="poem-card-img" src="${x["配图"]}" alt="${esc(x["标题"])}配图" loading="lazy">` : ""}
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+            <div style="font-size:17px;font-weight:900">${esc(x["标题"])} <span class="tag ${x["类型"] === "古诗" ? "sage" : "sky"}">${esc(x["类型"])}</span></div>
+            <span class="chip">${esc(x["建议年龄"])}</span></div>
+          ${x["内容"] ? `<div class="poem-lines">${poemLines(x["内容"]).map(l => `<div>${esc(l)}</div>`).join("")}</div>` : ""}
+          <div style="font-size:13px;color:var(--ink-2);line-height:1.6">亲子玩法：${esc(x["亲子玩法"])}</div>
+          <div class="btn-row" style="margin-top:12px">
+            ${x["配图"] ? `<button class="btn primary sm" data-poem-show="${esc(x["标题"])}">${ICON.books} 看图听诗</button>` : ""}
+            ${x["内容"] ? `<button class="btn sky sm" data-act="speak" data-text="${esc(x["内容"])}" data-lang="zh-CN">${ICON.speaker} 朗读</button>` : ""}
+          </div>
         </div>`).join("")}</div>`;
     }
-    return head("绘本与故事", "8 本绘本，点开就能读", "绘本与中文插画故事已内嵌到云端版本，平板/手机无需 PDF 阅读器，左右滑动翻页、点喇叭朗读") +
-      tabsHtml([["shelf", "绘本书架"], ["poems", "古诗与儿歌"]], "books") +
+    return head("绘本与故事", `${(D.books || []).length} 本绘本，点开就能读`, "绘本与中文插画故事已内嵌到云端版本，平板/手机无需 PDF 阅读器；古诗配意境图，可逐句动画朗读") +
+      tabsHtml([["shelf", "绘本书架"], ["poems", "古诗动画与儿歌"]], "books") +
       `<div class="btn-row" style="margin-bottom:16px"><button class="btn warm" data-act="read-check">✓ 今天亲子共读完成 +5★</button>
         <button class="btn sky" data-act="show-guide">共读三步法</button></div>` + inner;
   }
@@ -788,11 +792,53 @@
   function closeReader() { $("#reader").hidden = true; $("#reader").innerHTML = ""; readerBook = null; document.body.style.overflow = "";
     if ("speechSynthesis" in window) speechSynthesis.cancel(); }
   document.addEventListener("keydown", e => {
+    if (!$("#poemOverlay").hidden) { if (e.key === "Escape") closePoem(); return; }
     if ($("#reader").hidden) return;
     if (e.key === "ArrowRight") readerGo(1);
     if (e.key === "ArrowLeft") readerGo(-1);
     if (e.key === "Escape") closeReader();
   });
+
+  function poemLines(text) {
+    return String(text || "").split(/(?<=。|！|？)/).map(s => s.trim()).filter(Boolean);
+  }
+  let poemTimer = null;
+  function showPoem(title) {
+    const p = (D.poems || []).find(x => x["标题"] === title); if (!p) return;
+    const lines = poemLines(p["内容"]);
+    const el = $("#poemOverlay"); el.hidden = false; document.body.style.overflow = "hidden";
+    el.innerHTML = `<div class="reader-head">
+        <button class="btn sm" data-act="poem-close">← 返回</button>
+        <div class="reader-title">${esc(p["标题"])} · ${esc(p["作者"] || "")}</div>
+        <button class="icon-btn" data-act="poem-close" aria-label="关闭">${ICON.close}</button></div>
+      <div class="poem-body">
+        <div class="poem-visual">${p["配图"] ? `<img src="${p["配图"]}" alt="${esc(p["标题"])}意境图">` : ""}
+          <div class="float-deco"><span style="left:12%;top:18%;animation-delay:0s">✿</span>
+            <span style="left:78%;top:26%;animation-delay:1.2s">✦</span>
+            <span style="left:60%;top:72%;animation-delay:2.4s">❀</span></div></div>
+        <div class="card" style="max-width:720px;width:100%;text-align:center">
+          <div class="poem-lines" id="poemLines">${lines.map((l, i) => `<div class="pl ${i === 0 ? "on" : ""}" data-pl="${i}">${esc(l)}</div>`).join("")}</div>
+          <div style="font-size:13px;color:var(--ink-2);line-height:1.6;margin-top:6px">亲子玩法：${esc(p["亲子玩法"])}</div>
+          <div class="btn-row" style="justify-content:center;margin-top:14px">
+            <button class="btn primary" data-act="poem-play">${ICON.speaker} 逐句朗读</button>
+            <button class="btn warm" data-act="read-check">✓ 今日共读打卡 +5★</button>
+          </div></div></div>`;
+    clearInterval(poemTimer);
+  }
+  function playPoem() {
+    const els = $$("#poemLines .pl"), lines = els.map(e => e.textContent); clearInterval(poemTimer);
+    if (!lines.length) return;
+    let i = 0;
+    const step = () => {
+      els.forEach((e, k) => e.classList.toggle("on", k === i));
+      if (state.settings.voice && "speechSynthesis" in window) speak(lines[i], "zh-CN");
+      i++;
+      if (i >= lines.length) { clearInterval(poemTimer); setTimeout(() => els.forEach(e => e.classList.remove("on")), 1400); }
+    };
+    step(); if (lines.length > 1) poemTimer = setInterval(step, 2200);
+  }
+  function closePoem() { clearInterval(poemTimer); $("#poemOverlay").hidden = true; $("#poemOverlay").innerHTML = "";
+    document.body.style.overflow = ""; if ("speechSynthesis" in window) speechSynthesis.cancel(); }
 
   /* ---------- 护眼计时 ---------- */
   function eyeTick() {
@@ -850,6 +896,9 @@
     if (a === "speak") { speak(t.dataset.text, t.dataset.lang || "zh-CN"); return; }
     if (a === "quick-start") { setView("chars"); return; }
     if (t.dataset.openBook) { openReader(t.dataset.openBook); return; }
+    if (t.dataset.poemShow) { showPoem(t.dataset.poemShow); return; }
+    if (a === "poem-close") { closePoem(); return; }
+    if (a === "poem-play") { playPoem(); return; }
     if (a === "reader-close") { closeReader(); return; }
     if (a === "reader-prev") { readerGo(-1); return; }
     if (a === "reader-next") { readerGo(1); return; }
