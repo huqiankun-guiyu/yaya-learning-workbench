@@ -59,10 +59,10 @@
   /* ---------- 状态 ---------- */
   function defaultState() {
     return {
-      version: 1, activeChildId: "c1",
+      version: 2, activeChildId: "c1",
       children: [
-        { id: "c1", name: "哥哥", age: 6, avatar: "tree", color: "var(--sage-soft)" },
-        { id: "c2", name: "妹妹", age: 4, avatar: "flower", color: "var(--clay-soft)" },
+        { id: "c1", name: "哥哥", age: 5, avatar: "tree", color: "var(--sage-soft)" },
+        { id: "c2", name: "妹妹", age: 3, avatar: "flower", color: "var(--clay-soft)" },
       ],
       progress: {},
       settings: { sound: true, voice: true, eyeMinutes: 15, dailyGoal: 30 },
@@ -79,6 +79,13 @@
         if (s && s.children && s.children.length) {
           s.settings = { ...defaultState().settings, ...(s.settings || {}) };
           s.progress = s.progress || {};
+          if ((s.version || 1) < 2) {
+            s.version = 2;
+            s.children.forEach(c => {
+              if (c.id === "c1" && c.age === 6) c.age = 5;
+              if (c.id === "c2" && c.age === 4) c.age = 3;
+            });
+          }
           s.children.forEach(c => { if (!s.progress[c.id]) s.progress[c.id] = emptyProgress(); });
           return s;
         }
@@ -332,7 +339,9 @@
 
   /* ---------- 数学游戏 ---------- */
   let mathMode = "count", mathQ = null, mathCorrect = 0, mathRound = 0;
-  const maxN = () => child().age >= 5 ? 10 : 5;
+  const maxN = () => child().age >= 5 ? 10 : child().age >= 4 ? 5 : 3;
+  const schulteSize = () => child().age >= 5 ? 4 : child().age >= 4 ? 3 : 2;
+  const memTarget = () => child().age >= 4 ? 4 : 3;
   function newMathQ(mode = mathMode) {
     mathMode = mode; mathRound++;
     const N = maxN();
@@ -449,12 +458,12 @@
   let schulteN = 3, schulteGrid = [], schulteNext = 1, schulteStart = 0;
   let emotionSel = null;
   function newMemory() {
-    const keys = shuffle(SHAPE_KEYS).slice(0, 4);
+    const keys = shuffle(SHAPE_KEYS).slice(0, memTarget());
     memCards = shuffle([...keys, ...keys].map((k, i) => ({ id: i, key: k })));
     memOpen = []; memMatched = []; memMoves = 0; memLock = false;
   }
   function newSchulte() {
-    schulteN = child().age >= 5 ? 4 : 3;
+    schulteN = schulteSize();
     schulteGrid = shuffle(Array.from({ length: schulteN * schulteN }, (_, i) => i + 1));
     schulteNext = 1; schulteStart = Date.now();
   }
@@ -462,17 +471,17 @@
     const t = tab.focus || "memory";
     let inner = "";
     if (t === "memory") {
-      if (!memCards.length) newMemory();
+      if (!memCards.length || memMatched.length === 0 && memCards.length / 2 !== memTarget()) newMemory();
       inner = `<div class="stage"><div class="stage-head"><span class="chip sage">记忆翻牌 · 翻了 ${memMoves} 次</span>
           <button class="btn sm" data-act="mem-reset">重新开始</button></div>
         <p style="color:var(--ink-2)">翻开两张一样的图形，把它们配成一对</p>
-        <div class="memory-grid">${memCards.map((c, i) => {
+        <div class="memory-grid" style="grid-template-columns:repeat(${memTarget()},minmax(0,1fr))">${memCards.map((c, i) => {
           const show = memOpen.includes(i) || memMatched.includes(c.key);
           return `<button class="mem-card ${show ? "open" : ""} ${memMatched.includes(c.key) ? "matched" : ""}" data-mem="${i}">${show ? SHAPES[c.key] : "?"}</button>`;
         }).join("")}</div>
-        <div class="feedback" id="feedback">${memMatched.length >= 4 ? "全部找到啦，记忆力真棒！" : ""}</div></div>`;
+        <div class="feedback" id="feedback">${memMatched.length >= memTarget() ? "全部找到啦，记忆力真棒！" : ""}</div></div>`;
     } else if (t === "schulte") {
-      if (!schulteGrid.length || schulteN !== (child().age >= 5 ? 4 : 3)) newSchulte();
+      if (!schulteGrid.length || schulteN !== schulteSize()) newSchulte();
       inner = `<div class="stage"><div class="stage-head"><span class="chip sage">舒尔特方格 ${schulteN}×${schulteN}</span>
           <button class="btn sm" data-act="schulte-reset">重新开始</button></div>
         <p style="color:var(--ink-2)">按 1 → ${schulteN * schulteN} 的顺序快速点数字，眼睛不要乱跑哦</p>
@@ -771,7 +780,7 @@
       const [a, b] = memOpen;
       if (memCards[a].key === memCards[b].key) {
         memMatched.push(memCards[a].key); memOpen = [];
-        if (memMatched.length >= 4) { bumpStat("memWin"); recordTask("T04", 4); }
+        if (memMatched.length >= memTarget()) { bumpStat("memWin"); recordTask("T04", 4); }
         render(); return;
       }
       memLock = true; render();
