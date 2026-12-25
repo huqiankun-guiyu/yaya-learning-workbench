@@ -48,7 +48,7 @@
     ["home", "今日任务", ICON.home], ["chars", "识字乐园", ICON.chars],
     ["math", "数学游戏", ICON.math], ["english", "英语启蒙", ICON.english],
     ["focus", "专注力小屋", ICON.focus], ["books", "绘本与故事", ICON.books],
-    ["parent", "家长中心", ICON.parent],
+    ["quest", "积分乐园", ICON.star], ["parent", "家长中心", ICON.parent],
   ];
   const MODULE_COLORS = {
     "识字": ["var(--sage-soft)", "var(--sage-dark)"], "数学": ["var(--sky-soft)", "#3D6573"],
@@ -71,7 +71,8 @@
     };
   }
   function emptyProgress() {
-    return { stars: 0, days: {}, streak: 0, lastDate: "", learnedChars: [], learnedWords: [], stats: {}, badges: [] };
+    return { stars: 0, days: {}, streak: 0, lastDate: "", learnedChars: [], learnedWords: [],
+      stats: {}, badges: [], abilityStars: {}, redeemed: [], blindboxDone: [] };
   }
   function load() {
     try {
@@ -156,21 +157,26 @@
       box.appendChild(s); setTimeout(() => s.remove(), 1400);
     }
   }
-  function award(stars, msg) {
+  function award(stars, msg, module) {
     const p = prog(), k = dayKey(), d = p.days[k] || (p.days[k] = { tasks: {}, stars: 0, chars: [], words: [] });
     p.stars += stars; d.stars = (d.stars || 0) + stars;
+    if (module) {
+      const ab = (D.abilities || []).find(a => a.modules.includes(module));
+      if (ab) { p.abilityStars = p.abilityStars || {}; p.abilityStars[ab.id] = (p.abilityStars[ab.id] || 0) + stars; }
+    }
     if (p.lastDate !== k) {
       p.streak = p.lastDate === dayOffset(-1) ? p.streak + 1 : 1;
       p.lastDate = k;
     }
-    checkBadges(); save(); refreshChrome(); chime(true); flyStars(Math.min(stars, 5));
-    if (msg) toast(msg + `  +${stars}★`);
+    checkBadges(); save(); refreshChrome();
+    if (stars > 0) { chime(true); flyStars(Math.min(stars, 5)); if (msg) toast(msg + `  +${stars}★`); }
   }
   function recordTask(id, stars) {
     const p = prog(), k = dayKey(), d = p.days[k] || (p.days[k] = { tasks: {}, stars: 0, chars: [], words: [] });
     if (d.tasks[id]) return false;
     d.tasks[id] = true;
-    award(stars, "任务完成！");
+    const tk = (D.tasks || []).find(t => t["任务ID"] === id);
+    award(stars, "任务完成！", tk?.["模块"]);
     return true;
   }
   function bumpStat(key, n = 1) {
@@ -195,7 +201,8 @@
   /* ---------- 外框 ---------- */
   function refreshChrome() {
     const c = child(), p = prog(), t = today(), h = new Date().getHours();
-    $("#greeting").innerHTML = `${esc(c.name)}，${h < 11 ? "早上好" : h < 14 ? "中午好" : h < 18 ? "下午好" : "晚上好"}！<small>今天已完成 ${Object.keys(t.tasks || {}).length} / ${activeTasks().length} 个小任务</small>`;
+    const doneN = activeTasks().filter(tk => (t.tasks || {})[tk["任务ID"]]).length;
+    $("#greeting").innerHTML = `${esc(c.name)}，${h < 11 ? "早上好" : h < 14 ? "中午好" : h < 18 ? "下午好" : "晚上好"}！<small>今天已完成 ${doneN} / ${activeTasks().length} 个小任务</small>`;
     $("#starCount").textContent = p.stars;
     $("#kidSwitch").innerHTML = state.children.map(k => `
       <button class="kid-card ${k.id === c.id ? "active" : ""}" data-child="${k.id}">
@@ -205,8 +212,10 @@
     const navHtml = NAV.map(([id, label, icon]) =>
       `<button class="nav-item ${view === id ? "active" : ""}" data-view="${id}">${icon}<span>${label}</span></button>`).join("");
     $("#nav").innerHTML = navHtml;
+    const short = { "今日任务": "主城", "识字乐园": "识字", "数学游戏": "数学", "英语启蒙": "英语",
+      "专注力小屋": "专注", "绘本与故事": "绘本", "积分乐园": "积分", "家长中心": "家长" };
     $("#bottomNav").innerHTML = NAV.map(([id, label, icon]) =>
-      `<button class="${view === id ? "active" : ""}" data-view="${id}">${icon}<span>${label.replace("与故事","").replace("小屋","").replace("乐园","").replace("启蒙","").replace("游戏","").replace("中心","")}</span></button>`).join("");
+      `<button class="${view === id ? "active" : ""}" data-view="${id}">${icon}<span>${short[label] || label}</span></button>`).join("");
     const s = state.settings;
     $("#soundBtn").innerHTML = s.sound ? ICON.sound : ICON.mute;
     $("#soundBtn").classList.toggle("off", !s.sound);
@@ -226,8 +235,43 @@
   }
 
   /* ---------- 首页 ---------- */
+  function levelInfo(stars) {
+    const tiers = [[0, "小芽星手"], [30, "小树探险家"], [80, "星光伙伴"], [150, "星岛守护者"]];
+    let i = 0; for (let k = 0; k < tiers.length; k++) if (stars >= tiers[k][0]) i = k;
+    const next = tiers[i + 1];
+    return { name: tiers[i][1], cur: tiers[i][0], next: next ? next[0] : null,
+      nextName: next ? next[1] : "已到最高等级", pct: next ? Math.min(100, (stars - tiers[i][0]) / (next[0] - tiers[i][0]) * 100) : 100 };
+  }
+  function ladderHtml(limit) {
+    const stars = prog().stars, all = D.levels || [];
+    return (limit ? all.slice(0, limit) : all).map(l => {
+      const need = parseInt(l["所需星星"], 10);
+      const ok = stars >= need, pct = Math.min(100, stars / need * 100);
+      return `<div class="card ladder-step ${ok ? "unlocked" : ""}">
+        <div class="ladder-top"><span class="chip star">★ ${need}</span><span class="tag ${ok ? "sage" : ""}">${ok ? "可兑换" : "还差 " + (need - stars) + "★"}</span></div>
+        <div class="ladder-name">${esc(l["奖励名称"])}</div>
+        <div class="ladder-desc">${esc(l["说明"])}</div>
+        <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+        <div class="task-foot"><span class="chip">${esc(l["类别"])}</span>
+          ${ok ? `<button class="btn warm sm" data-redeem="${l["奖励ID"]}">立即兑换</button>` : `<span class="chip">${pct.toFixed(0)}%</span>`}</div>
+      </div>`;
+    }).join("");
+  }
+  function abilitiesHtml() {
+    const as = prog().abilityStars || {};
+    return (D.abilities || []).map(a => {
+      const n = as[a.id] || 0, pct = Math.min(100, n / 30 * 100);
+      return `<div class="ability-card" style="background:${a.color};color:${a.fg}">
+        <div style="font-size:17px;font-weight:900">${esc(a.name)} <span style="font-size:12px">${n}★</span></div>
+        <div style="font-size:12px;opacity:.9;margin:4px 0 8px">${esc(a.desc)}</div>
+        <div class="progress-track" style="background:rgba(255,255,255,.6)"><div class="progress-fill" style="width:${pct}%;background:${a.fg}"></div></div>
+      </div>`;
+    }).join("");
+  }
   function renderHome() {
-    const c = child(), p = prog(), t = today(), done = Object.keys(t.tasks || {}).length, total = activeTasks().length;
+    const c = child(), p = prog(), t = today(), tasks = activeTasks(), total = tasks.length,
+      done = tasks.filter(tk => (t.tasks || {})[tk["任务ID"]]).length;
+    const lv = levelInfo(p.stars);
     const week = Array.from({ length: 7 }, (_, i) => {
       const k = dayOffset(i - 6), d = p.days[k];
       const has = d && ((d.stars || 0) > 0 || Object.keys(d.tasks || {}).length > 0);
@@ -238,12 +282,13 @@
     return `
       <div class="hero">
         <div class="hero-main">
-          <div class="eyebrow">${c.age} 岁 · ${c.age >= 5 ? "小树班" : "小芽班"}</div>
-          <h2>${esc(c.name)}，今天想先玩哪一个？</h2>
-          <p>每天 15–20 分钟，认字、数数、听英文、玩记忆卡片，攒星星换徽章。学完记得站起来远眺，让眼睛歇一歇。</p>
-          <div class="btn-row" style="margin-top:20px">
+          <div class="eyebrow">★ ${esc(lv.name)} · ${c.age} 岁 ${c.age >= 5 ? "小树班" : "小芽班"}</div>
+          <h2>${esc(c.name)}，星岛冒险开始啦！</h2>
+          <p>完成任务攒星星，兑换亲子桌游、绘本和出游。只加星不扣分，答错也能再来一次；每 15 分钟记得远眺休息。</p>
+          <div class="level-row"><span>当前 ${p.stars}★</span><div class="progress-track" style="flex:1"><div class="progress-fill" style="width:${lv.pct}%"></div></div><span>${lv.next ? "距「" + esc(lv.nextName) + "」还差 " + (lv.next - p.stars) + "★" : "已满级"}</span></div>
+          <div class="btn-row" style="margin-top:16px">
             <button class="btn primary lg" data-act="quick-start">开始今日第一项 ${ICON.home}</button>
-            <button class="btn soft lg" data-view="parent">家长报告</button>
+            <button class="btn soft lg" data-view="quest">积分乐园 · 抽盲盒</button>
           </div>
           <div class="hero-deco" aria-hidden="true"><svg viewBox="0 0 180 130" width="170" height="120"><circle cx="132" cy="42" r="24" fill="#F2DFA6"/><path d="M20 110c20-40 55-55 95-45 20 5 35 20 45 45Z" fill="#D6E4D2"/><path d="M60 110c12-30 40-40 72-28Z" fill="#C1D7BC"/></svg></div>
         </div>
@@ -253,8 +298,14 @@
         </div>
       </div>
 
-      <div class="section-title">今日小任务 <small>按 ${c.age} 岁自动安排，点开就能玩</small></div>
-      <div class="grid grid-4">${activeTasks().map(tk => {
+      <div class="section-title">★ 积分兑换阶梯 <small>达到多少星换什么激励，全部以亲子陪伴与体验为主 · 点「立即兑换」</small></div>
+      <div class="grid grid-4">${ladderHtml()}</div>
+
+      <div class="section-title">四大能力星球 <small>依据本地《如何让孩子自觉又主动》开放式大脑四特质</small></div>
+      <div class="ability-grid">${abilitiesHtml()}</div>
+
+      <div class="section-title">今日冒险任务 <small>按 ${c.age} 岁自动安排，点开就能玩</small></div>
+      <div class="grid grid-4">${tasks.map(tk => {
         const [bg, fg] = MODULE_COLORS[tk["模块"]] || ["var(--paper-3)", "var(--ink)"];
         const isDone = !!(t.tasks || {})[tk["任务ID"]];
         return `<div class="card task-card">
@@ -658,6 +709,52 @@
     }
   }
 
+  /* ---------- 积分乐园（盲盒 + 角色扮演 + 能力星球 + 兑换记录） ---------- */
+  let boxResult = null, roleSel = null;
+  function drawBlindBox() {
+    const pool = D.blindbox || [];
+    const done = new Set((prog().blindboxDone || []).map(x => x.name));
+    const fresh = pool.filter(x => !done.has(x["名称"]));
+    boxResult = pick(fresh.length ? fresh : pool);
+    chime(true); render();
+  }
+  function renderQuest() {
+    const p = prog(), lv = levelInfo(p.stars), b = boxResult, role = roleSel || (D.roleplay || [])[0];
+    const history = (p.redeemed || []).slice().reverse().slice(0, 8).map(r =>
+      `<div class="list-row"><span class="tag sage">${esc(r.at)}</span><div class="grow"><div class="t">${esc(r.name)}</div></div><span class="chip star">已兑换</span></div>`).join("") || `<p style="color:var(--ink-2);font-size:13px">还没有兑换记录，攒够星星就可以换啦</p>`;
+    return head("积分乐园", "抽盲盒、演角色、攒四大能力", "只用加星不扣星；奖励以亲子陪伴、选择权和户外体验为主，不奖励额外屏幕时间") +
+      `<div class="card" style="margin-bottom:20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:linear-gradient(135deg,var(--sage-soft),var(--butter-soft))">
+        <div class="stat-num">${p.stars} ★</div><div style="flex:1;min-width:180px"><div style="font-weight:900">${esc(lv.name)} · 连续 ${p.streak || 0} 天</div>
+          <div class="level-row" style="margin-top:8px"><div class="progress-track" style="flex:1"><div class="progress-fill" style="width:${lv.pct}%"></div></div><span style="font-size:12px">${lv.next ? "距 " + esc(lv.nextName) + " 差 " + (lv.next - p.stars) + "★" : "已满级"}</span></div></div>
+        <button class="btn primary lg" data-act="box-draw">${ICON.star} 抽一个亲子盲盒</button></div>
+
+      ${b ? `<div class="card blind-box" style="margin-bottom:20px;max-width:640px;margin-left:auto;margin-right:auto">
+        <div class="eyebrow">今日亲子挑战</div>
+        <div style="font-size:28px;font-weight:900">${esc(b["名称"])}</div>
+        <div class="btn-row" style="justify-content:center;margin:10px 0"><span class="tag sage">${esc(b["类别"])}</span><span class="tag">${esc(b["时长"])}</span><span class="chip star">★ ${b["星星"]}</span></div>
+        <p style="font-size:15px;line-height:1.7;color:var(--ink-2)">${esc(b["任务说明"])}</p>
+        <button class="btn warm" data-act="box-done">✓ 完成啦，领取 ${b["星星"]}★</button></div>` : ""}
+
+      <div class="section-title">角色扮演 · 幼儿园小课堂 <small>来自本机育儿记录：用角色扮演帮孩子熟悉入园情景</small></div>
+      <div class="grid grid-2" style="margin-bottom:20px">
+        ${(D.roleplay || []).map(r => `<div class="card ${role["情景ID"] === r["情景ID"] ? "role-active" : ""}" data-role="${r["情景ID"]}" style="cursor:pointer">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div style="font-weight:900">${esc(r["名称"])}</div><span class="chip star">★ ${r["星星"]}</span></div>
+          <div style="font-size:12px;color:var(--ink-2);margin-top:6px">${esc(r["适合年龄"])} · ${esc(r["角色"])}</div>
+          ${role["情景ID"] === r["情景ID"] ? `<div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line);font-size:13px;line-height:1.7">
+            <div><b>孩子可以说：</b>${esc(r["台词引导"])}</div>
+            <div style="margin-top:6px"><b>家长怎么做：</b>${esc(r["家长做法"])}</div>
+            <button class="btn primary sm" style="margin-top:10px" data-role-done="${r["情景ID"]}">演完啦 +${r["星星"]}★</button></div>` : ""}
+        </div>`).join("")}</div>
+
+      <div class="section-title">四大能力星球 <small>平衡力 / 复原力 / 洞察力 / 共情力</small></div>
+      <div class="ability-grid" style="margin-bottom:20px">${abilitiesHtml()}</div>
+
+      <div class="section-title">★ 全部积分兑换阶梯</div>
+      <div class="grid grid-4" style="margin-bottom:20px">${ladderHtml()}</div>
+
+      <div class="section-title">兑换记录</div><div class="card">${history}</div>`;
+  }
+
   /* ---------- 家长中心 ---------- */
   let resFilter = "", resDir = "全部";
   function renderParent() {
@@ -689,11 +786,18 @@
           <div style="height:${Math.max(6, x.st / maxBar * 92)}px;background:${x.st ? "var(--sage)" : "var(--line)"};border-radius:10px 10px 4px 4px;margin:0 auto;max-width:38px"></div>
           <div style="font-size:11px;color:var(--ink-2);margin-top:5px">${x.label}</div></div>`).join("")}</div></div>`;
     const rewards = `<div class="card"><div style="font-size:14px;font-weight:900;margin-bottom:8px">星星兑换奖励 <small style="color:var(--ink-2);font-weight:500">（当前 ${prog().stars} ★）</small></div>
-      ${(D.rewards || []).map(r => {
+      ${(D.levels || []).map(r => {
         const need = parseInt(r["所需星星"], 10);
-        return `<div class="list-row reward-card"><div class="grow"><div class="t">${esc(r["名称"])} <span class="chip star">${esc(r["所需星星"])}</span></div><div class="d">${esc(r["说明"])}</div></div>
+        return `<div class="list-row reward-card"><div class="grow"><div class="t">${esc(r["奖励名称"])} <span class="chip star">★ ${need}</span></div><div class="d">${esc(r["说明"])} · ${esc(r["依据"])}</div></div>
           <button class="btn ${prog().stars >= need ? "warm" : ""} sm" data-redeem="${r["奖励ID"]}" ${prog().stars < need ? "disabled" : ""}>${prog().stars >= need ? "兑换" : "还差 " + (need - prog().stars) + "★"}</button></div>`;
-      }).join("")}</div>`;
+      }).join("")}
+      <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line);font-size:12px;color:var(--ink-2)">
+        <b>过程性加分（不靠屏幕）</b>：户外 1 小时、自由玩耍不被打断、帮家人做事、情绪说出来，都可按次加分。
+        <div class="btn-row" style="margin-top:10px">
+          <button class="btn sky sm" data-act="bonus" data-bonus="outdoor" data-label="户外运动" data-star="5">☀ 户外打卡 +5★</button>
+          <button class="btn soft sm" data-act="bonus" data-bonus="play" data-label="自由玩耍" data-star="3">🧩 自由玩耍 +3★</button>
+          <button class="btn warm sm" data-act="bonus" data-bonus="dad" data-label="爸爸陪伴" data-star="5">👨 爸爸陪伴 +5★</button>
+        </div></div></div>`;
     return head("家长中心", "进度、护眼与本地资源库", "两个孩子分开记录；所有内容都在 E 盘，可被其他软件直接读写同步") +
       `<div class="section-title">两个孩子的学习账</div><div class="grid grid-2">${stats}</div>
       <div class="section-title">成长周报与奖励</div><div class="grid grid-2">${chart}${rewards}</div>
@@ -736,7 +840,7 @@
     refreshChrome();
     const v = $("#view");
     v.innerHTML = ({ home: renderHome, chars: renderChars, math: renderMath, english: renderEnglish,
-      focus: renderFocus, books: renderBooks, parent: renderParent })[view]();
+      focus: renderFocus, books: renderBooks, quest: renderQuest, parent: renderParent })[view]();
     if (view === "focus" && tab.focus === "color") initColorCanvas();
   }
 
@@ -916,7 +1020,7 @@
     }
     if (a === "open-color") { setView("focus"); tab.focus = "color"; render(); return; }
     if (t.dataset.openTask) {
-      const map = { "识字": "chars", "数学": "math", "英语": "english", "专注": "focus", "阅读": "books", "习惯": "home", "游戏": "focus" };
+      const map = { "识字": "chars", "数学": "math", "英语": "english", "专注": "focus", "阅读": "books", "习惯": "home", "游戏": "quest" };
       setView(map[t.dataset.openTask] || "home"); return;
     }
     /* 识字 */
@@ -927,12 +1031,12 @@
       if ((d.chars || []).includes(c)) { toast("这个字今天已经认过啦"); return; }
       d.chars = d.chars || []; d.chars.push(c);
       const p = prog(); p.learnedChars = p.learnedChars || []; if (!p.learnedChars.includes(c)) p.learnedChars.push(c);
-      bumpStat("chars"); award(1, "又认识一个新字！"); render(); return;
+      bumpStat("chars"); award(1, "又认识一个新字！", "识字"); render(); return;
     }
     if (a === "char-quiz-say") { speak(`${quizChars.target["汉字"]}，${quizChars.target["组词"]}`, "zh-CN"); return; }
     if (t.dataset.charAns) {
       const ok = t.dataset.charAns === t.dataset.target, f = $("#feedback");
-      if (ok) { t.classList.add("ok"); f.textContent = `${pick(PRAISE)} 「${t.dataset.charAns}」`; bumpStat("charQuizOk"); award(1); }
+      if (ok) { t.classList.add("ok"); f.textContent = `${pick(PRAISE)} 「${t.dataset.charAns}」`; bumpStat("charQuizOk"); award(1, "", "识字"); }
       else { t.classList.add("bad"); f.className = "feedback bad"; f.textContent = `再听一次试试～ 答案是「${t.dataset.target}」`; chime(false); }
       setTimeout(() => { newCharQuiz(); render(); }, ok ? 900 : 1700); return;
     }
@@ -945,7 +1049,7 @@
         : q.type === "count" ? +val === q.n : q.type === "compare" ? val === q.sign : +val === q.ans;
       const f = $("#feedback");
       if (ok) { t.classList.add("ok"); f.textContent = pick(PRAISE); mathCorrect++; bumpStat("mathOk");
-        if (mathCorrect % 3 === 0) award(2, "连续答对 3 题！");
+        if (mathCorrect % 3 === 0) award(2, "连续答对 3 题！", "数学");
         else { chime(true); save(); }
         setTimeout(() => { mathQ = newMathQ(mathMode); render(); }, 850);
       } else { t.classList.add("bad"); f.className = "feedback bad"; f.textContent = "差一点点，再试一次～"; chime(false);
@@ -960,13 +1064,13 @@
       if ((d.words || []).includes(w)) { toast("这个词今天已经读过啦"); return; }
       d.words = d.words || []; d.words.push(w);
       const p = prog(); p.learnedWords = p.learnedWords || []; if (!p.learnedWords.includes(w)) p.learnedWords.push(w);
-      speak(w, "en-US"); award(1, "跟读真棒！"); render(); return;
+      speak(w, "en-US"); award(1, "跟读真棒！", "英语"); render(); return;
     }
     if (a === "en-quiz-say") { speak(enQuiz.target["单词"], "en-US"); return; }
     if (t.dataset.enAns) {
       const ok = t.dataset.enAns === t.dataset.target, f = $("#feedback");
       if (ok) { t.classList.add("ok"); f.textContent = `${pick(PRAISE)} ${enQuiz.target["单词"]} = ${enQuiz.target["中文"]}`;
-        speak(enQuiz.target["单词"], "en-US"); enOk++; bumpStat("enOk"); award(1);
+        speak(enQuiz.target["单词"], "en-US"); enOk++; bumpStat("enOk"); award(1, "", "英语");
         setTimeout(() => { newEnQuiz(); render(); }, 1100);
       } else { t.classList.add("bad"); f.className = "feedback bad"; f.textContent = "再听一遍，慢慢选～"; chime(false);
         setTimeout(() => { newEnQuiz(); render(); }, 1600); }
@@ -989,7 +1093,7 @@
     if (t.dataset.emotion) { emotionSel = (D.emotions || []).find(x => x["名称"] === t.dataset.emotion); render(); return; }
     if (a === "breath") { showBreath(); return; }
     /* 阅读 */
-    if (a === "read-check") { bumpStat("read"); recordTask("T06", 5); return; }
+    if (a === "read-check") { bumpStat("read"); recordTask("T06", 5); award(0, "", "阅读"); return; }
     /* 家长 */
     if (t.dataset.setting) {
       state.settings[t.dataset.setting] = +t.value;
@@ -998,10 +1102,29 @@
     }
     if (t.dataset.toggle) { state.settings[t.dataset.toggle] = !state.settings[t.dataset.toggle]; save(); refreshChrome(); return; }
     if (t.dataset.redeem) {
-      const r = (D.rewards || []).find(x => x["奖励ID"] === t.dataset.redeem), need = parseInt(r?.["所需星星"], 10) || 0;
+      const r = (D.levels || []).find(x => x["奖励ID"] === t.dataset.redeem) || (D.rewards || []).find(x => x["奖励ID"] === t.dataset.redeem);
+      const need = parseInt(r?.["所需星星"], 10) || 0, name = r?.["奖励名称"] || r?.["名称"];
       const p = prog(); if (p.stars < need) { toast("星星还不够哦"); return; }
-      p.stars -= need; p.redeemed = p.redeemed || []; p.redeemed.push({ id: r["奖励ID"], name: r["名称"], at: dayKey() });
-      save(); refreshChrome(); render(); chime(true); flyStars(3); toast(`已兑换「${r["名称"]}」`); return;
+      p.stars -= need; p.redeemed = p.redeemed || []; p.redeemed.push({ id: r["奖励ID"], name, at: dayKey() });
+      save(); refreshChrome(); render(); chime(true); flyStars(3); toast(`已兑换「${name}」`); return;
+    }
+    if (a === "bonus") {
+      const d = today(), key = "bonus_" + t.dataset.bonus;
+      if ((d.tasks || {})[key]) { toast("今天这项已经打过卡啦"); return; }
+      d.tasks[key] = true; bumpStat("bonus"); award(+t.dataset.star || 3, `${t.dataset.label}打卡！`, "习惯"); render(); return;
+    }
+    if (a === "box-draw") { drawBlindBox(); return; }
+    if (a === "box-done") {
+      if (!boxResult) return;
+      const p = prog(); p.blindboxDone = p.blindboxDone || [];
+      p.blindboxDone.push({ name: boxResult["名称"], at: dayKey() });
+      award(+boxResult["星星"] || 3, "亲子挑战完成！", "游戏");
+      boxResult = null; render(); return;
+    }
+    if (t.dataset.role) { roleSel = (D.roleplay || []).find(x => x["情景ID"] === t.dataset.role); render(); return; }
+    if (t.dataset.roleDone) {
+      const r = (D.roleplay || []).find(x => x["情景ID"] === t.dataset.roleDone);
+      bumpStat("roleplay"); award(+r["星星"] || 3, "角色扮演完成！", "游戏"); return;
     }
     if (a === "export") { exportProgress(); return; }
     if (a === "import") { $("#importFile").click(); return; }
