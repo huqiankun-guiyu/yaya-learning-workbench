@@ -61,10 +61,12 @@
   /* ---------- 状态 ---------- */
   function defaultState() {
     return {
-      version: 2, activeChildId: "c1",
+      version: 3, activeChildId: "c1",
       children: [
-        { id: "c1", name: "哥哥", age: 5, avatar: "tree", color: "var(--sage-soft)" },
-        { id: "c2", name: "妹妹", age: 3, avatar: "flower", color: "var(--clay-soft)" },
+        { id: "c1", name: "哥哥", age: 5, avatar: "tree", color: "var(--sky-soft)",
+          track: "boy", title: "小探险家", className: "恐龙太空探险队", dailyGoal: 33 },
+        { id: "c2", name: "妹妹", age: 3, avatar: "flower", color: "var(--clay-soft)",
+          track: "girl", title: "小花园主", className: "小花兔童话花园", dailyGoal: 18 },
       ],
       progress: {},
       settings: { sound: true, voice: true, eyeMinutes: 15, dailyGoal: 30 },
@@ -89,6 +91,14 @@
               if (c.id === "c2" && c.age === 4) c.age = 3;
             });
           }
+          if ((s.version || 1) < 3) {
+            s.version = 3;
+            s.children.forEach(c => {
+              if (c.id === "c1") Object.assign(c, { track: "boy", title: "小探险家", className: "恐龙太空探险队", dailyGoal: 33, color: "var(--sky-soft)" });
+              else if (c.id === "c2") Object.assign(c, { track: "girl", title: "小花园主", className: "小花兔童话花园", dailyGoal: 18, color: "var(--clay-soft)" });
+              else c.track = c.age >= 5 ? "boy" : "girl";
+            });
+          }
           s.children.forEach(c => { if (!s.progress[c.id]) s.progress[c.id] = emptyProgress(); });
           return s;
         }
@@ -111,7 +121,8 @@
     return p.days[k];
   };
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { console.warn(e); } };
-  const activeTasks = () => (D.tasks || []).filter(t => parseInt(t["建议年龄"], 10) <= child().age);
+  const activeTasks = () => (child().track === "girl" ? (D.tasksGirl || []) : (D.tasksBoy || []));
+  const allTasks = () => [...(D.tasksBoy || []), ...(D.tasksGirl || [])];
 
   /* ---------- 反馈与声音 ---------- */
   function chime(ok = true) {
@@ -189,7 +200,7 @@
     const p = prog(), k = dayKey(), d = p.days[k] || (p.days[k] = { tasks: {}, stars: 0, chars: [], words: [] });
     if (d.tasks[id]) return false;
     d.tasks[id] = true;
-    const tk = (D.tasks || []).find(t => t["任务ID"] === id);
+    const tk = allTasks().find(t => t["任务ID"] === id);
     award(stars, "任务完成！", tk?.["模块"]);
     return true;
   }
@@ -215,13 +226,15 @@
   /* ---------- 外框 ---------- */
   function refreshChrome() {
     const c = child(), p = prog(), t = today(), h = new Date().getHours();
+    document.body.classList.toggle("track-boy", c.track !== "girl");
+    document.body.classList.toggle("track-girl", c.track === "girl");
     const doneN = activeTasks().filter(tk => (t.tasks || {})[tk["任务ID"]]).length;
     $("#greeting").innerHTML = `${esc(c.name)}，${h < 11 ? "早上好" : h < 14 ? "中午好" : h < 18 ? "下午好" : "晚上好"}！<small>今天已完成 ${doneN} / ${activeTasks().length} 个小任务</small>`;
     $("#starCount").textContent = p.stars;
     $("#kidSwitch").innerHTML = state.children.map(k => `
       <button class="kid-card ${k.id === c.id ? "active" : ""}" data-child="${k.id}">
         <span class="kid-avatar" style="background:${k.color}">${ICON[k.avatar] || ICON.tree}</span>
-        <span><span class="kid-name">${esc(k.name)}</span><span class="kid-meta">${k.age} 岁 · ${k.age >= 5 ? "小树班" : "小芽班"} · ${state.progress[k.id]?.stars || 0}★</span></span>
+        <span><span class="kid-name">${esc(k.name)}</span><span class="kid-meta">${k.age} 岁 · ${k.track === "girl" ? "小花园主" : "小探险家"} · ${state.progress[k.id]?.stars || 0}★</span></span>
       </button>`).join("") + `<button class="kid-add" data-act="add-child">＋ 添加孩子</button>`;
     const navHtml = NAV.map(([id, label, icon]) =>
       `<button class="nav-item ${view === id ? "active" : ""}" data-view="${id}">${icon}<span>${label}</span></button>`).join("");
@@ -248,6 +261,32 @@
       `<button class="tab ${(tab[key] || items[0][0]) === id ? "active" : ""}" data-tab="${key}" data-val="${id}">${label}</button>`).join("")}</div>`;
   }
 
+  const EXPLORE_ICONS = {
+    dino: '<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 30c3-10 10-16 20-14 4 1 7 4 8 8l-6 2-4-4-5 8Z"/><path d="M20 17 24 9l4 6"/><circle cx="26" cy="20" r="1.5" fill="currentColor"/></svg>',
+    rocket: '<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 4c6 5 8 12 8 19l-8 6-8-6c0-7 2-14 8-19Z"/><circle cx="20" cy="17" r="3"/><path d="M12 24 7 30l6-1M28 24l5 6-6-1M17 32l3 5 3-5"/></svg>',
+    robot: '<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="13" width="24" height="18" rx="4"/><path d="M20 13V7M16 7h8"/><circle cx="15" cy="21" r="2"/><circle cx="25" cy="21" r="2"/><path d="M15 27h10"/></svg>',
+    maze: ICON.focus,
+    build: '<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="5" y="24" width="12" height="9" rx="1"/><rect x="18" y="16" width="11" height="17" rx="1"/><path d="M30 10 35 15 30 20 25 15Z"/></svg>',
+    star: ICON.star,
+    dad: '<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="14" cy="12" r="5"/><path d="M5 32c0-6 4-10 9-10s9 4 9 10"/><circle cx="28" cy="16" r="3.5"/><path d="M24 32c0-4 2-7 5-7s5 3 5 7"/></svg>',
+    voice: '<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="16" y="5" width="8" height="16" rx="4"/><path d="M10 18a10 10 0 0 0 20 0M20 28v7M15 35h10"/></svg>',
+    rabbit: '<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M14 17c-2-6-2-12 1-12s4 6 4 10M26 17c2-6 2-12-1-12s-4 6-4 10"/><circle cx="20" cy="24" r="10"/><circle cx="16" cy="23" r="1.3" fill="currentColor"/><circle cx="24" cy="23" r="1.3" fill="currentColor"/><path d="M18 27h4"/></svg>',
+    flower: ICON.flower,
+    cat: '<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 16 10 7l7 5h6l7-5 2 9"/><circle cx="20" cy="23" r="11"/><circle cx="16" cy="22" r="1.3" fill="currentColor"/><circle cx="24" cy="22" r="1.3" fill="currentColor"/><path d="M18 26h4M6 22h7M27 22h7"/></svg>',
+    butterfly: '<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M20 18C12 7 4 9 5 17c1 5 7 6 15 2Zm0 0c8-11 16-9 15-1-1 5-7 6-15 2ZM20 20c-6 4-9 10-4 13 3 2 5-3 4-8m0-5c6 4 9 10 4 13-3 2-5-3-4-8"/><path d="M20 12v16"/></svg>',
+    palette: '<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 5C11 16 8 22 8 27a12 12 0 0 0 24 0c0-5-3-11-12-22Z"/><circle cx="15" cy="25" r="2" fill="currentColor"/><circle cx="22" cy="22" r="2" fill="currentColor"/><circle cx="26" cy="29" r="2" fill="currentColor"/></svg>',
+    story: ICON.books,
+    home: ICON.home,
+    music: '<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 28V9l16-3v19"/><circle cx="12" cy="29" r="4"/><circle cx="28" cy="26" r="4"/><path d="M16 14l16-3"/></svg>',
+  };
+  const TRACK_DECO = {
+    boy: '<svg viewBox="0 0 180 130" width="170" height="120"><circle cx="140" cy="34" r="20" fill="#F2DFA6"/><circle cx="34" cy="30" r="4" fill="#E9B87D"/><circle cx="64" cy="20" r="3" fill="#8EB7C4"/><path d="M96 22c12 8 16 20 16 33l-16 12-16-12c0-13 4-25 16-33Z" fill="#8EB7C4" stroke="#5D8B99" stroke-width="2"/><circle cx="96" cy="46" r="6" fill="#F6F2E7" stroke="#5D8B99" stroke-width="2"/><path d="M80 55 68 66l14-2M112 55l12 11-14-2M90 70l6 10 6-10" fill="#E9B87D"/><path d="M8 112c22-30 52-42 84-34 24 6 44 20 60 34Z" fill="#D6E4D2"/></svg>',
+    girl: '<svg viewBox="0 0 180 130" width="170" height="120"><circle cx="138" cy="34" r="20" fill="#F2DFA6"/><path d="M20 112c18-28 48-40 80-32 22 6 42 18 58 32Z" fill="#D6E4D2"/><g transform="translate(92 48)"><circle cx="20" cy="10" r="9" fill="#DDA094"/><circle cx="30" cy="20" r="9" fill="#E9B87D"/><circle cx="20" cy="30" r="9" fill="#DDA094"/><circle cx="10" cy="20" r="9" fill="#E9B87D"/><circle cx="20" cy="20" r="7" fill="#F2DFA6"/></g><path d="M58 46c-8-10-18-6-14 3 3 6 10 4 14 1Zm0 0c8-10 18-6 14 3-3 6-10 4-14 1Z" fill="#C7B3D4" stroke="#9C86AB" stroke-width="1.5"/></svg>',
+  };
+  const BOOK_ORDER = {
+    boy: ["rocket","zh_crow","zh_horse","zh_pigs","tortoise","zh_seed","zh_tortoise","zh_turnip","zh_bear","zh_duck","lulu","roots"],
+    girl: ["lulu","zh_duck","zh_bear","roots","zh_seed","zh_turnip","zh_tortoise","tortoise","zh_pigs","zh_horse","zh_crow","rocket"],
+  };
   /* ---------- 首页 ---------- */
   const PALETTE = ["#7E9E82", "#E9B87D", "#8EB7C4", "#DDA094", "#F2DFA6", "#A8C4A4", "#C7B3D4"];
   const charts = {};
@@ -330,6 +369,12 @@
   function renderHome() {
     const c = child(), p = prog(), t = today(), tasks = activeTasks(), total = tasks.length,
       done = tasks.filter(tk => (t.tasks || {})[tk["任务ID"]]).length;
+    const isGirl = c.track === "girl";
+    const explore = (D.explore || []).filter(x => x["孩子轨道"] === c.track);
+    const booksForKid = (D.books || []).slice().sort((a, b) => {
+      const order = BOOK_ORDER[c.track] || [];
+      return (order.indexOf(a.id) + 99) - (order.indexOf(b.id) + 99);
+    });
     const lv = levelInfo(p.stars);
     const week = Array.from({ length: 7 }, (_, i) => {
       const k = dayOffset(i - 6), d = p.days[k];
@@ -341,15 +386,15 @@
     return `
       <div class="hero">
         <div class="hero-main">
-          <div class="eyebrow">★ ${esc(lv.name)} · ${c.age} 岁 ${c.age >= 5 ? "小树班" : "小芽班"}</div>
-          <h2>${esc(c.name)}，星岛冒险开始啦！</h2>
-          <p>完成任务攒星星，兑换亲子桌游、绘本和出游。只加星不扣分，答错也能再来一次；每 15 分钟记得远眺休息。</p>
+          <div class="eyebrow">★ ${esc(lv.name)} · ${c.age} 岁 · ${esc(c.title || "小探险家")} · ${esc(c.className || "")}</div>
+          <h2>${esc(c.name)}，${isGirl ? "小花兔花园开门啦！" : "恐龙太空探险开始啦！"}</h2>
+          <p>${isGirl ? "今天先和小兔、小花一起认字涂色，慢慢攒星星，讲一个暖暖的故事。只加星不扣分，不想做就换一个玩。" : "今天带机器人闯迷宫、给火箭算燃料、认恐龙名字，攒星星兑换探险装备。只加星不扣分，答错也能再来一次。"}每 15 分钟记得远眺休息。</p>
           <div class="level-row"><span>当前 ${p.stars}★</span><div class="progress-track" style="flex:1"><div class="progress-fill" style="width:${lv.pct}%"></div></div><span>${lv.next ? "距「" + esc(lv.nextName) + "」还差 " + (lv.next - p.stars) + "★" : "已满级"}</span></div>
           <div class="btn-row" style="margin-top:16px">
             <button class="btn primary lg" data-act="quick-start">开始今日第一项 ${ICON.home}</button>
             <button class="btn soft lg" data-view="quest">积分乐园 · 抽盲盒</button>
           </div>
-          <div class="hero-deco" aria-hidden="true"><svg viewBox="0 0 180 130" width="170" height="120"><circle cx="132" cy="42" r="24" fill="#F2DFA6"/><path d="M20 110c20-40 55-55 95-45 20 5 35 20 45 45Z" fill="#D6E4D2"/><path d="M60 110c12-30 40-40 72-28Z" fill="#C1D7BC"/></svg></div>
+          <div class="hero-deco" aria-hidden="true">${TRACK_DECO[c.track] || TRACK_DECO.boy}</div>
         </div>
         <div class="hero-side">
           <div class="stat-card"><div><div class="stat-num">${done}/${total}</div><div class="stat-label">今日任务完成</div></div><div class="stat-icon" style="background:var(--sage-soft);color:var(--sage-dark)">${ICON.home}</div></div>
@@ -360,6 +405,9 @@
       <div class="section-title">★ 星岛成长路线 <small>沿着弯弯的小路攒星星，点小岛兑换亲子陪伴与体验</small></div>
       ${starJourneyHtml(true)}
 
+      <div class="section-title">${esc(c.name)}的定制学习曲线 <small>${esc(c.className)} · 12 周专属路线，和另一个孩子完全不同</small></div>
+      <div class="card chart-box"><div class="chart-title">${isGirl ? "小花园缓坡路线" : "探险队加速路线"} <span class="chip ${isGirl ? "clay" : "sky"}">${esc((D.curve || [])[0]?.[isGirl ? "妹妹主题" : "哥哥主题"] || "")} → ${esc((D.curve || []).slice(-1)[0]?.[isGirl ? "妹妹主题" : "哥哥主题"] || "")}</span></div><div id="chartCurve" class="chart-canvas" style="height:230px"></div></div>
+
       <div class="section-title">我们的成长曲线 <small>看趋势不盯数字，每一颗星都是一起玩的痕迹</small></div>
       <div class="grid grid-3">
         <div class="card chart-box"><div class="chart-title">近 7 天星星小路</div><div id="chartLine" class="chart-canvas"></div></div>
@@ -367,7 +415,16 @@
         <div class="card chart-box"><div class="chart-title">今日冒险进度</div><div id="chartRing" class="chart-canvas"></div></div>
       </div>
 
-      <div class="section-title">今日冒险任务 <small>按 ${c.age} 岁自动安排，点开就能玩</small></div>
+      <div class="section-title">${esc(c.name)}的专属探索卡 <small>${esc(c.className)} · 只给${esc(c.name)}准备的内容</small></div>
+      <div class="grid grid-4">${explore.map(x => `
+        <button class="card explore-card" data-view="${esc(x["跳转模块"])}">
+          <span class="explore-ic">${EXPLORE_ICONS[x["图标"]] || ICON.star}</span>
+          <span class="explore-tt">${esc(x["标题"])}</span>
+          <span class="explore-sub">${esc(x["一句话"])}</span>
+          <span class="chip ${isGirl ? "clay" : "sky"}">${esc(x["能力标签"])} · 去玩</span>
+        </button>`).join("")}</div>
+
+      <div class="section-title">今日冒险任务 <small>${esc(c.className)} 专属 · 和另一个孩子不重样</small></div>
       <div class="grid grid-4">${tasks.map(tk => {
         const [bg, fg] = MODULE_COLORS[tk["模块"]] || ["var(--paper-3)", "var(--ink)"];
         const isDone = !!(t.tasks || {})[tk["任务ID"]];
@@ -391,7 +448,7 @@
       }).join("")}</div>
 
       <div class="section-title">今天读哪本 <small>点封面直接翻页，支持左右滑动</small></div>
-      <div class="grid grid-4">${(D.books || []).slice(0, 4).map(b => `
+      <div class="grid grid-4">${booksForKid.slice(0, 4).map(b => `
         <div class="card shelf-card" data-open-book="${b.id}"><img class="shelf-cover" src="${b.pages[0].img}" alt="${esc(b.title)}" loading="lazy">
           <div style="font-size:14px;font-weight:900">${esc(b.title)}</div>
           <div class="chip" style="margin-top:auto">${b.pages.length} 页 · 点开就读</div></div>`).join("")}</div>
@@ -634,11 +691,18 @@
 
   /* ---------- 专注力小屋 ---------- */
   const focusCtx = () => ({ child, award, bumpStat, chime, tone, toast, render, esc, SHAPES, SHAPE_KEYS, PRAISE });
+  const FOCUS_ORDER = {
+    boy: ["maze", "schulte", "odd", "dot", "seq", "find", "beat", "sort", "memory", "emotion", "color"],
+    girl: ["color", "sort", "beat", "find", "odd", "seq", "dot", "memory", "emotion", "maze", "schulte"],
+  };
   function focusWallHtml(t) {
-    const list = D.focusGames || [];
-    return `<div class="focus-wall">${list.map(g => {
+    const order = FOCUS_ORDER[child().track] || FOCUS_ORDER.boy;
+    const list = (D.focusGames || []).slice().sort((a, b) => order.indexOf(a["游戏ID"]) - order.indexOf(b["游戏ID"]));
+    const isGirl = child().track === "girl";
+    return `<div class="focus-wall">${list.map((g, i) => {
       const id = g["游戏ID"], active = (t || "memory") === id;
-      return `<button class="focus-card ${active ? "active" : ""}" data-tab="focus" data-val="${esc(id)}">
+      return `<button class="focus-card ${active ? "active" : ""} ${i < 4 ? "rec" : ""}" data-tab="focus" data-val="${esc(id)}">
+        ${i < 4 ? `<span class="focus-rec">${isGirl ? "妹妹推荐" : "哥哥推荐"}</span>` : ""}
         <span class="focus-ic">${window.FocusGames ? FocusGames.icon(id) : ""}</span>
         <span class="focus-tt">${esc(g["名称"])}</span>
         <span class="focus-sub">${esc(g["训练能力"])}</span></button>`;
@@ -899,6 +963,12 @@
       return `<div class="list-row"><span class="tag sage">周${wk}</span><div class="grow"><div class="t">${esc(g["名称"])} · ${esc(g["能力"])}</div>
         <div class="d">${esc(g[ageCol])}</div></div><span class="tag">${esc(g["时长"])}</span></div>`;
     }).join("");
+    const curve = D.curve || [];
+    const trackChart = `<div class="card chart-box"><div class="chart-title">12 周双轨定制成长曲线 <small>哥哥加速冲刺 · 妹妹稳步铺开</small></div>
+        <div id="chartTrackCompare" class="chart-canvas" style="height:270px"></div></div>
+      <div class="card" style="margin-top:12px"><div class="chart-title">每周主题对照 <small>两个孩子玩的内容不重样</small></div>
+        <div style="overflow-x:auto"><table class="curve-table"><thead><tr><th>周次</th><th>哥哥（5 岁 · 探险队）</th><th>目标</th><th>妹妹（3 岁 · 小花园）</th><th>目标</th></tr></thead>
+        <tbody>${curve.map(r => `<tr><td>第 ${r["周次"]} 周</td><td>${esc(r["哥哥主题"])}</td><td>${r["哥哥累计目标星"]}★</td><td>${esc(r["妹妹主题"])}</td><td>${r["妹妹累计目标星"]}★</td></tr>`).join("")}</tbody></table></div></div>`;
     const chart = `<div class="card chart-box"><div class="chart-title">${esc(child().name)} 近 7 天星星曲线</div><div id="chartParentLine" class="chart-canvas"></div></div>
       <div class="card chart-box"><div class="chart-title">各模块互动占比</div><div id="chartParentPie" class="chart-canvas"></div></div>`;
     const rewards = `<div class="card"><div style="font-size:14px;font-weight:900;margin-bottom:8px">星星兑换奖励 <small style="color:var(--ink-2);font-weight:500">（当前 ${prog().stars} ★）</small></div>
@@ -916,6 +986,8 @@
         </div></div></div>`;
     return head("家长中心", "进度、护眼与本地资源库", "两个孩子分开记录；所有内容都在 E 盘，可被其他软件直接读写同步") +
       `<div class="section-title">两个孩子的学习账</div><div class="grid grid-2">${stats}</div>
+      <div class="section-title">双轨定制学习曲线 <small>两条曲线、两套任务、两份主题，不是同一套内容按年龄缩放</small></div>
+      ${trackChart}
       <div class="section-title">成长周报与奖励</div><div class="grid grid-2">${chart}${rewards}</div>
       <div class="section-title">本周亲子游戏计划 <small>按当前孩子年龄自动显示对应难度</small></div><div class="card">${plan}</div>
       <div class="section-title">护眼与互动设置</div>
@@ -964,6 +1036,30 @@
   }
   function renderHomeCharts() {
     const p = prog(), ws = weekSeries(), as = p.abilityStars || {};
+    const curve = D.curve || [], isGirl = child().track === "girl";
+    const colKey = isGirl ? "妹妹累计目标星" : "哥哥累计目标星";
+    const themeKey = isGirl ? "妹妹主题" : "哥哥主题";
+    const target = curve.map(r => +r[colKey]);
+    const nowWeek = Math.max(0, Math.min(curve.length - 1, Math.max(0, Object.keys(p.days || {}).length - 1)));
+    drawChart("chartCurve", {
+      grid: { left: 42, right: 22, top: 26, bottom: 30 },
+      tooltip: { trigger: "axis", formatter: ps => {
+        const i = ps[0].dataIndex, r = curve[i]; if (!r) return "";
+        return `第 ${r["周次"]} 周<br/>${r[themeKey]}<br/>定制目标 ${r[colKey]} ★`;
+      } },
+      xAxis: { type: "category", boundaryGap: false, data: curve.map(r => "第" + r["周次"] + "周"),
+        axisLine: { lineStyle: { color: "#DDD5C2" } }, axisLabel: { color: "#6C7B6F", fontSize: 11 }, axisTick: { show: false } },
+      yAxis: { type: "value", min: 0, splitLine: { lineStyle: { color: "#EDE7D8", type: "dashed" } }, axisLabel: { color: "#6C7B6F", fontSize: 11 } },
+      series: [
+        { name: "定制目标", type: "line", smooth: true, symbol: "circle", symbolSize: 7, data: target,
+          lineStyle: { color: isGirl ? "#DDA094" : "#8EB7C4", width: 4 },
+          itemStyle: { color: isGirl ? "#DDA094" : "#8EB7C4" },
+          areaStyle: { color: { type: "linear", x: 0, y: 0, x2: 0, y2: 1,
+            colorStops: [{ offset: 0, color: isGirl ? "rgba(221,160,148,.30)" : "rgba(142,183,196,.30)" }, { offset: 1, color: "rgba(246,242,231,.02)" }] } } },
+        { name: "我的实际", type: "scatter", symbolSize: 18, data: [[nowWeek, p.stars]],
+          itemStyle: { color: "#E9B87D", borderColor: "#C99655", borderWidth: 3 } },
+      ],
+    });
     const total = ws.reduce((a, x) => a + x.stars, 0);
     const cum = []; let acc = Math.max(0, p.stars - total);
     ws.forEach(x => { acc += x.stars; cum.push(acc); });
@@ -998,7 +1094,26 @@
     });
   }
   function renderParentCharts() {
-    const p = prog(), ws = weekSeries();
+    const p = prog(), ws = weekSeries(), curve = D.curve || [];
+    const boyStars = state.progress["c1"]?.stars || 0, girlStars = state.progress["c2"]?.stars || 0;
+    const wk = id => Math.max(0, Math.min(curve.length - 1, Object.keys(state.progress[id]?.days || {}).length - 1));
+    drawChart("chartTrackCompare", {
+      grid: { left: 44, right: 26, top: 36, bottom: 30 },
+      tooltip: { trigger: "axis" },
+      legend: { top: 0, textStyle: { color: "#6C7B6F", fontSize: 12 } },
+      xAxis: { type: "category", boundaryGap: false, data: curve.map(r => "第" + r["周次"] + "周"),
+        axisLine: { lineStyle: { color: "#DDD5C2" } }, axisLabel: { color: "#6C7B6F", fontSize: 11 }, axisTick: { show: false } },
+      yAxis: { type: "value", min: 0, splitLine: { lineStyle: { color: "#EDE7D8", type: "dashed" } }, axisLabel: { color: "#6C7B6F", fontSize: 11 } },
+      series: [
+        { name: "哥哥·探险队目标", type: "line", smooth: true, symbolSize: 7, data: curve.map(r => +r["哥哥累计目标星"]),
+          lineStyle: { color: "#8EB7C4", width: 4 }, itemStyle: { color: "#8EB7C4" } },
+        { name: "妹妹·小花园目标", type: "line", smooth: true, symbolSize: 7, data: curve.map(r => +r["妹妹累计目标星"]),
+          lineStyle: { color: "#DDA094", width: 4 }, itemStyle: { color: "#DDA094" } },
+        { name: "实际进度", type: "scatter", symbolSize: 16,
+          data: [["第" + (wk("c1") + 1) + "周", boyStars], ["第" + (wk("c2") + 1) + "周", girlStars]],
+          itemStyle: { color: "#E9B87D", borderColor: "#C99655", borderWidth: 3 } },
+      ],
+    });
     drawChart("chartParentLine", {
       grid: { left: 30, right: 18, top: 30, bottom: 28 },
       tooltip: { trigger: "axis" },

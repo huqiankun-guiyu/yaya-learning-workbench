@@ -6,7 +6,8 @@
   const S = {};
   const pick = a => a[Math.floor(Math.random() * a.length)];
   const shuffle = a => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
-  const lvl = ctx => ctx.child().age >= 5 ? 1 : 0;
+  const lvl = ctx => ctx.child().track === "girl" ? 0 : (ctx.child().age >= 5 ? 2 : 1);
+  const winTag = ctx => ctx.child().track === "girl" ? "花园" : "探险";
   const STAR = '<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="m12 2 3.1 6.3 7 1-5 4.9 1.2 6.9L12 17.8 5.7 21.1l1.2-6.9-5-4.9 7-1L12 2Z"/></svg>';
   const FOOT = '<svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor"><ellipse cx="9" cy="15" rx="4.5" ry="6.5" transform="rotate(-15 9 15)"/><circle cx="16" cy="7" r="2.6"/><circle cx="19" cy="10" r="2"/><circle cx="19" cy="14" r="1.7"/></svg>';
   const HAND = '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 13V6a1.5 1.5 0 0 1 3 0v5M10 11V4a1.5 1.5 0 0 1 3 0v7M13 11V5.5a1.5 1.5 0 0 1 3 0V12M16 10a1.5 1.5 0 0 1 3 0v4c0 4-2.5 7-6.5 7H10c-3 0-5-2-5-5v-2a1.5 1.5 0 0 1 3 0"/></svg>';
@@ -39,13 +40,13 @@
     return { n, base, other, ans, cells: Array.from({ length: n * n }, (_, i) => i === ans ? other : base), hitIdx: -1, wrongIdx: -1, msg: "" };
   }
   const INITS = {
-    odd: () => Object.assign({ round: 0, rounds: 3, done: false }, makeOdd(lvlPeek() ? 4 : 3)),
+    odd: () => Object.assign({ round: 0, rounds: lvlPeek() >= 2 ? 4 : 3, done: false }, makeOdd(lvlPeek() >= 2 ? 5 : lvlPeek() >= 1 ? 4 : 3)),
     find: () => Object.assign({ done: false, found: [], msg: "" }, makeFind()),
     maze: () => Object.assign({ done: false, steps: 0, msg: "", path: [[0, 0]], pos: [0, 0] }, makeMaze()),
-    seq: () => { const len = lvlPeek() ? 3 : 2; return { len, seq: Array.from({ length: len }, () => Math.floor(Math.random() * 4)), input: 0, playing: false, round: 0, rounds: 3, done: false, msg: "仔细看彩色格子亮起的顺序", token: 0 }; },
+    seq: () => { const len = lvlPeek() >= 1 ? 3 : 2; return { len, seq: Array.from({ length: len }, () => Math.floor(Math.random() * 4)), input: 0, playing: false, round: 0, rounds: 3, done: false, msg: "仔细看彩色格子亮起的顺序", token: 0 }; },
     sort: () => Object.assign({ selected: null, placed: [], done: false, msg: "先点一个图形，再送它进对应的篮子" }, makeSort()),
     dot: () => ({ pi: Math.floor(Math.random() * DOT_PATTERNS.length), step: 1, done: false, msg: "按数字 1 开始，一个一个连起来" }),
-    beat: () => { const len = lvlPeek() ? 3 : 2; return { len, seq: Array.from({ length: len }, () => Math.floor(Math.random() * 2)), input: 0, playing: false, round: 0, rounds: 3, done: false, msg: "听一遍小手和小脚的节奏", token: 0 }; },
+    beat: () => { const len = lvlPeek() >= 1 ? 3 : 2; return { len, seq: Array.from({ length: len }, () => Math.floor(Math.random() * 2)), input: 0, playing: false, round: 0, rounds: 3, done: false, msg: "听一遍小手和小脚的节奏", token: 0 }; },
   };
   let _lvl = 0;
   const lvlPeek = () => _lvl;
@@ -53,7 +54,7 @@
 
   /* ---------- 2. 视觉搜寻 ---------- */
   function makeFind() {
-    const n = _lvl ? 4 : 3, count = _lvl ? 5 : 3, keys = FOCUS_KEYS;
+    const n = _lvl >= 2 ? 5 : _lvl >= 1 ? 4 : 3, count = _lvl >= 2 ? 6 : _lvl >= 1 ? 5 : 3, keys = FOCUS_KEYS;
     const target = pick(keys), others = keys.filter(k => k !== target);
     const cells = shuffle([...Array(count).fill(target), ...Array.from({ length: n * n - count }, () => pick(others))]);
     return { n, count, target, cells };
@@ -61,7 +62,7 @@
 
   /* ---------- 3. 小路迷宫 ---------- */
   function makeMaze() {
-    const n = _lvl ? 7 : 5;
+    const n = _lvl >= 1 ? 7 : 5;
     const walls = Array.from({ length: n * n }, () => ({ t: true, r: true, b: true, l: true }));
     const seen = new Array(n * n).fill(false), stack = [0]; seen[0] = true;
     while (stack.length) {
@@ -82,7 +83,7 @@
   /* ---------- 4. 分类小管家 ---------- */
   function makeSort() {
     const pair = shuffle(FOCUS_KEYS).slice(0, 2);
-    const each = _lvl ? 4 : 3;
+    const each = _lvl >= 1 ? 4 : 3;
     const items = shuffle([...Array(each).fill(pair[0]), ...Array(each).fill(pair[1])]).map((k, i) => ({ id: i, key: k }));
     return { pair, items };
   }
@@ -222,7 +223,7 @@
       s.wrongIdx = -1; s.hitIdx = -1;
       if (i === s.ans) {
         s.round++; s.msg = pick(PRAISE); ctx.chime(true);
-        if (s.round >= s.rounds) { s.done = true; ctx.award(2, "找不同通关！", "专注"); ctx.bumpStat("focusOddWin"); }
+        if (s.round >= s.rounds) { s.done = true; ctx.award(2, winTag(ctx) + "找不同通关！", "专注"); ctx.bumpStat("focusOddWin"); }
         else Object.assign(s, makeOdd(s.n, ctx.SHAPE_KEYS));
       } else { s.wrongIdx = i; s.msg = "再看一看，找那个不一样的～"; ctx.chime(false); }
       ctx.render(); return true;
@@ -231,7 +232,7 @@
       const s = state("find", ctx, INITS.find); if (s.done || s.found.includes(i)) return true;
       if (s.cells[i] === s.target) {
         s.found.push(i); ctx.chime(true);
-        if (s.found.length >= s.count) { s.done = true; s.msg = "全部找到啦，眼睛真亮！"; ctx.award(2, "视觉搜寻通关！", "专注"); ctx.bumpStat("focusFindWin"); }
+        if (s.found.length >= s.count) { s.done = true; s.msg = "全部找到啦，眼睛真亮！"; ctx.award(2, winTag(ctx) + "视觉搜寻通关！", "专注"); ctx.bumpStat("focusFindWin"); }
         else s.msg = "找到一个！继续找一找～";
       } else { s.msg = `这是${s.cells[i]}，我们要找${s.target}哦`; ctx.chime(false); }
       ctx.render(); return true;
@@ -244,7 +245,7 @@
       const blocked = (r === pr - 1 && w.t) || (r === pr + 1 && w.b) || (c === pc - 1 && w.l) || (c === pc + 1 && w.r);
       if (blocked) { s.msg = "这面有墙，换条路试试～"; ctx.chime(false); ctx.render(); return true; }
       s.pos = [r, c]; s.path.push([r, c]); s.steps++; s.msg = ""; ctx.chime(true);
-      if (r === n - 1 && c === n - 1) { s.done = true; s.msg = `走出去啦，一共 ${s.steps} 步！`; ctx.award(3, "迷宫通关！", "专注"); ctx.bumpStat("focusMazeWin"); }
+      if (r === n - 1 && c === n - 1) { s.done = true; s.msg = `走出去啦，一共 ${s.steps} 步！`; ctx.award(3, winTag(ctx) + "迷宫通关！", "专注"); ctx.bumpStat("focusMazeWin"); }
       ctx.render(); return true;
     }
     if (kind === "seq") {
@@ -253,7 +254,7 @@
         ctx.tone([523.25, 659.25, 783.99, 987.77][i]); s.input++;
         if (s.input >= s.seq.length) {
           s.round++; s.input = 0;
-          if (s.round >= s.rounds) { s.done = true; s.msg = "全部记住啦，记忆力真棒！"; ctx.award(3, "记忆序列通关！", "专注"); ctx.bumpStat("focusSeqWin"); ctx.render(); return true; }
+          if (s.round >= s.rounds) { s.done = true; s.msg = "全部记住啦，记忆力真棒！"; ctx.award(3, winTag(ctx) + "记忆序列通关！", "专注"); ctx.bumpStat("focusSeqWin"); ctx.render(); return true; }
           s.len = Math.min(6, s.len + 1); s.seq = Array.from({ length: s.len }, () => Math.floor(Math.random() * 4));
           s.msg = "变长啦，再看仔细一点！"; ctx.render(); playSequence("seq", ctx); return true;
         }
@@ -268,7 +269,7 @@
         const item = s.items.find(x => x.id === s.selected);
         if (item && item.key === t.dataset.k) {
           s.placed.push(item.id); s.selected = null; ctx.chime(true); s.msg = pick(PRAISE);
-          if (s.placed.length >= s.items.length) { s.done = true; s.msg = "全部分好类啦！"; ctx.award(2, "分类小管家通关！", "专注"); ctx.bumpStat("focusSortWin"); }
+          if (s.placed.length >= s.items.length) { s.done = true; s.msg = "全部分好类啦！"; ctx.award(2, winTag(ctx) + "分类通关！", "专注"); ctx.bumpStat("focusSortWin"); }
         } else { s.msg = "再看看它是什么形状，送错篮子啦～"; ctx.chime(false); }
         ctx.render(); return true;
       }
@@ -280,7 +281,7 @@
       if (i === s.step) {
         const N = DOT_PATTERNS[s.pi].pts.length;
         s.step++; ctx.chime(true);
-        if (s.step > N) { s.done = true; s.msg = `连成「${DOT_PATTERNS[s.pi].name}」啦！`; ctx.award(2, "点点连线通关！", "专注"); ctx.bumpStat("focusDotWin"); }
+        if (s.step > N) { s.done = true; s.msg = `连成「${DOT_PATTERNS[s.pi].name}」啦！`; ctx.award(2, winTag(ctx) + "连线通关！", "专注"); ctx.bumpStat("focusDotWin"); }
         else s.msg = `接下来点数字 ${s.step}`;
       } else s.msg = `先找数字 ${s.step} 哦`;
       ctx.render(); return true;
@@ -292,7 +293,7 @@
         s.input++;
         if (s.input >= s.seq.length) {
           s.round++; s.input = 0;
-          if (s.round >= s.rounds) { s.done = true; s.msg = "节奏全记住啦，小小音乐家！"; ctx.award(2, "节奏拍拍通关！", "专注"); ctx.bumpStat("focusBeatWin"); ctx.render(); return true; }
+          if (s.round >= s.rounds) { s.done = true; s.msg = "节奏全记住啦，小小音乐家！"; ctx.award(2, winTag(ctx) + "节奏通关！", "专注"); ctx.bumpStat("focusBeatWin"); ctx.render(); return true; }
           s.len = Math.min(5, s.len + 1); s.seq = Array.from({ length: s.len }, () => Math.floor(Math.random() * 2));
           s.msg = "多了一拍，再听一遍！"; ctx.render(); playSequence("beat", ctx); return true;
         }
