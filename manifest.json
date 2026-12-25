@@ -1,14 +1,38 @@
 {
+  "id": "./",
   "name": "芽芽学习工作台",
   "short_name": "芽芽工作台",
-  "description": "3-6 岁护眼亲子学习工作台，识字、数学、英语、专注力与绘本共读",
-  "start_url": "index.html",
+  "description": "3-6 岁护眼亲子学习工作台：先选哥哥的探索岛或妹妹的小花园，各自识字、数学、英语、专注力与绘本共读，进度互不打扰。",
+  "lang": "zh-CN",
+  "dir": "ltr",
+  "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
   "orientation": "any",
-  "background_color": "#F6F2E7",
-  "theme_color": "#F6F2E7",
+  "background_color": "#FFFCF5",
+  "theme_color": "#FFFCF5",
+  "categories": ["education", "kids", "productivity"],
+  "prefer_related_applications": false,
   "icons": [
     {"src": "assets/icon.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
-    {"src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+    {"src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"},
+    {"src": "assets/icon.ico", "sizes": "256x256", "type": "image/x-icon", "purpose": "any"}
+  ],
+  "shortcuts": [
+    {
+      "name": "哥哥的探索岛",
+      "short_name": "哥哥",
+      "description": "直接进入 5 岁哥哥的蓝色恐龙太空探险队",
+      "url": "./index.html?child=c1",
+      "icons": [{"src": "assets/icon.png", "sizes": "192x192", "type": "image/png"}]
+    },
+    {
+      "name": "妹妹的小花园",
+      "short_name": "妹妹",
+      "description": "直接进入 3 岁妹妹的粉色小兔童话花园",
+      "url": "./index.html?child=c2",
+      "icons": [{"src": "assets/icon.png", "sizes": "192x192", "type": "image/png"}]
+    }
   ]
 }

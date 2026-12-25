@@ -1,8 +1,18 @@
-/* 芽芽学习工作台 · 交互逻辑（纯本地静态运行，数据存 localStorage，可导出到 数据/） */
+/* 芽芽学习工作台 · 交互逻辑（纯静态运行；哥哥 / 妹妹各自独立的 localStorage 工作台，可分别导出备份） */
 (function () {
   "use strict";
   const D = window.WORKBENCH_DATA || {};
-  const KEY = "kid_workbench_state_v1";
+  const LEGACY_KEY = "kid_workbench_state_v1";
+  const WORKSPACE_PREFIX = "kid_workbench_workspace_v1:";
+  const CHILD_IDS = ["c1", "c2"];
+  const routeChildId = () => {
+    try {
+      const id = new URLSearchParams(location.search).get("child");
+      return CHILD_IDS.includes(id) ? id : null;
+    } catch (e) { return null; }
+  };
+  const ROUTE_CHILD = routeChildId();
+  if (ROUTE_CHILD) document.body.classList.remove("choosing", "gate-intro");
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -10,6 +20,14 @@
   const shuffle = a => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
   const dayKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
   const dayOffset = n => { const d = new Date(); d.setDate(d.getDate() + n); return dayKey(d); };
+  /* 仅 file:// 本机打开时允许访问工作区相对文件；云端版一律不拼 ../ 越界链接 */
+  const LOCAL_FILE = location.protocol === "file:";
+  const localHref = rel => {
+    if (!LOCAL_FILE) return null;
+    const clean = String(rel || "").replace(/\\/g, "/").replace(/^\/+/, "");
+    if (!/^(数据|README\.md|平板使用说明\.md)(\/|$)/.test(clean) || clean.includes("..")) return null;
+    return "../" + clean.split("/").map(encodeURIComponent).join("/");
+  };
 
   const ICON = {
     home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>',
@@ -29,6 +47,8 @@
     speaker: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4zM15.5 8.5a5 5 0 0 1 0 7"/></svg>',
     tree: '<svg viewBox="0 0 32 32"><circle cx="16" cy="12" r="9" fill="#7E9E82"/><circle cx="11" cy="15" r="6" fill="#A8C4A4"/><path d="M16 21v8" stroke="#4F6E57" stroke-width="3" stroke-linecap="round"/></svg>',
     flower: '<svg viewBox="0 0 32 32"><circle cx="16" cy="10" r="5" fill="#DDA094"/><circle cx="22" cy="15" r="5" fill="#E9B87D"/><circle cx="19" cy="22" r="5" fill="#DDA094"/><circle cx="12" cy="22" r="5" fill="#E9B87D"/><circle cx="9" cy="15" r="5" fill="#DDA094"/><circle cx="16" cy="16" r="4.5" fill="#F2DFA6"/></svg>',
+    dino: '<svg viewBox="0 0 40 40" role="img" aria-label="蓝色小恐龙"><path d="M9 33c-5-3-6-10-1-15l6 6 1-10 6 8 6-10 2 11 6-3c4 10-2 17-11 17-6 0-11-1-15-4Z" fill="#6DB9EF" stroke="#2F74AE" stroke-width="2.2" stroke-linejoin="round"/><ellipse cx="21" cy="30" rx="9" ry="6" fill="#D7F0FF"/><circle cx="16" cy="23" r="2.6" fill="#fff"/><circle cx="16.7" cy="23.5" r="1.5" fill="#204B70"/><circle cx="27" cy="24" r="2.6" fill="#fff"/><circle cx="27.3" cy="24.4" r="1.5" fill="#204B70"/><path d="M19 29q3 2.5 6 0" fill="none" stroke="#245B82" stroke-width="1.8" stroke-linecap="round"/></svg>',
+    bunny: '<svg viewBox="0 0 40 40" role="img" aria-label="粉色小兔子"><ellipse cx="13" cy="11" rx="4.3" ry="10" transform="rotate(-10 13 11)" fill="#F7A8C8" stroke="#C15788" stroke-width="2"/><ellipse cx="13.5" cy="11" rx="1.8" ry="6" transform="rotate(-10 13.5 11)" fill="#FFE0EC"/><ellipse cx="27" cy="11" rx="4.3" ry="10" transform="rotate(10 27 11)" fill="#F7A8C8" stroke="#C15788" stroke-width="2"/><ellipse cx="26.5" cy="11" rx="1.8" ry="6" transform="rotate(10 26.5 11)" fill="#FFE0EC"/><ellipse cx="20" cy="26" rx="12.5" ry="11" fill="#FFBBD5" stroke="#C15788" stroke-width="2.2"/><circle cx="21" cy="34" r="4.5" fill="#FFF2F7" stroke="#D57AA0" stroke-width="1.5"/><circle cx="14.5" cy="25" r="2" fill="#593148"/><circle cx="25.5" cy="25" r="2" fill="#593148"/><ellipse cx="10.5" cy="29" rx="2.7" ry="1.7" fill="#FF6D9F" opacity=".6"/><ellipse cx="29.5" cy="29" rx="2.7" ry="1.7" fill="#FF6D9F" opacity=".6"/><path d="M18.5 28.5q1.5 1.4 3 0" fill="none" stroke="#A83B69" stroke-width="1.5" stroke-linecap="round"/></svg>',
   };
   const SHAPES = {
     "圆形": '<svg class="obj" viewBox="0 0 60 60"><circle cx="30" cy="30" r="22" fill="#E9B87D" stroke="#C99655" stroke-width="2"/></svg>',
@@ -59,16 +79,18 @@
   const PRAISE = ["真棒！", "太厉害啦！", "答对咯！", "小脑袋转得快！", "给你点个赞！", "继续加油！"];
 
   /* ---------- 状态 ---------- */
-  function defaultState() {
+  function profileFor(id) {
+    return id === "c2"
+      ? { id: "c2", name: "妹妹", age: 3, avatar: "bunny", color: "var(--clay-soft)",
+          track: "girl", title: "小花园主", className: "小花兔童话花园", dailyGoal: 18 }
+      : { id: "c1", name: "哥哥", age: 5, avatar: "dino", color: "var(--sky-soft)",
+          track: "boy", title: "小探险家", className: "恐龙太空探险队", dailyGoal: 33 };
+  }
+  function defaultState(id = "c1") {
+    const c = profileFor(id === "c2" ? "c2" : "c1");
     return {
-      version: 3, activeChildId: "c1",
-      children: [
-        { id: "c1", name: "哥哥", age: 5, avatar: "tree", color: "var(--sky-soft)",
-          track: "boy", title: "小探险家", className: "恐龙太空探险队", dailyGoal: 33 },
-        { id: "c2", name: "妹妹", age: 3, avatar: "flower", color: "var(--clay-soft)",
-          track: "girl", title: "小花园主", className: "小花兔童话花园", dailyGoal: 18 },
-      ],
-      progress: {},
+      version: 4, activeChildId: c.id, children: [c],
+      progress: { [c.id]: emptyProgress() },
       settings: { sound: true, voice: true, eyeMinutes: 15, dailyGoal: 30 },
     };
   }
@@ -76,41 +98,60 @@
     return { stars: 0, days: {}, streak: 0, lastDate: "", learnedChars: [], learnedWords: [],
       stats: {}, badges: [], abilityStars: {}, redeemed: [], blindboxDone: [] };
   }
-  function load() {
+  /* 每个孩子只携带自己的档案、进度、设置与护眼计时；另一方的数据不会进入当前工作台 */
+  function normalizeWorkspace(source, id) {
+    const base = profileFor(id), src = source && typeof source === "object" ? source : {};
+    const rawProfile = (src.children || []).find(c => c && c.id === id) || {};
+    const profile = { ...base, ...rawProfile, id, avatar: base.avatar, track: base.track, color: base.color };
+    const rawProgress = src.progress && src.progress[id] && typeof src.progress[id] === "object" ? src.progress[id] : {};
+    const progress = { ...emptyProgress(), ...rawProgress };
+    const settings = { ...defaultState(id).settings, ...(src.settings || {}) };
+    const out = { version: 4, activeChildId: id, children: [profile], progress: { [id]: progress }, settings };
+    if (src.eye && typeof src.eye === "object") out.eye = { ...src.eye };
+    return out;
+  }
+  function loadWorkspace(id) {
+    let source = null, fromLegacy = false;
     try {
-      const raw = localStorage.getItem(KEY);
-      if (raw) {
-        const s = JSON.parse(raw);
-        if (s && s.children && s.children.length) {
-          s.settings = { ...defaultState().settings, ...(s.settings || {}) };
-          s.progress = s.progress || {};
-          if ((s.version || 1) < 2) {
-            s.version = 2;
-            s.children.forEach(c => {
-              if (c.id === "c1" && c.age === 6) c.age = 5;
-              if (c.id === "c2" && c.age === 4) c.age = 3;
-            });
+      const ownRaw = localStorage.getItem(WORKSPACE_PREFIX + id);
+      if (ownRaw) {
+        const own = JSON.parse(ownRaw);
+        if (own && own.progress && own.progress[id] && own.children && own.children.some(c => c.id === id)) source = own;
+      } else {
+        /* 旧版所有孩子共用一个 key，只在这里做一次性拆分迁移，旧数据保留不删 */
+        const legacyRaw = localStorage.getItem(LEGACY_KEY);
+        if (legacyRaw) {
+          const old = JSON.parse(legacyRaw);
+          if (old && Array.isArray(old.children) && old.children.some(c => c && c.id === id)) {
+            const rawChild = old.children.find(c => c.id === id);
+            if ((old.version || 1) < 2) {
+              if (id === "c1" && rawChild.age === 6) rawChild.age = 5;
+              if (id === "c2" && rawChild.age === 4) rawChild.age = 3;
+            }
+            source = { version: old.version, children: [rawChild], progress: { [id]: old.progress && old.progress[id] },
+              settings: old.settings || {} };
+            /* 旧护眼计时是全局一份，只归当时选中的孩子，不复制给另一个 */
+            if (old.eye && old.activeChildId === id) source.eye = old.eye;
+            fromLegacy = true;
           }
-          if ((s.version || 1) < 3) {
-            s.version = 3;
-            s.children.forEach(c => {
-              if (c.id === "c1") Object.assign(c, { track: "boy", title: "小探险家", className: "恐龙太空探险队", dailyGoal: 33, color: "var(--sky-soft)" });
-              else if (c.id === "c2") Object.assign(c, { track: "girl", title: "小花园主", className: "小花兔童话花园", dailyGoal: 18, color: "var(--clay-soft)" });
-              else c.track = c.age >= 5 ? "boy" : "girl";
-            });
-          }
-          s.children.forEach(c => { if (!s.progress[c.id]) s.progress[c.id] = emptyProgress(); });
-          return s;
         }
       }
-    } catch (e) { console.warn("读取本地进度失败", e); }
-    const s = defaultState();
-    s.children.forEach(c => s.progress[c.id] = emptyProgress());
-    return s;
+    } catch (e) { console.warn("读取本地进度失败", e); source = null; }
+    if (!source) return defaultState(id);
+    const normalized = normalizeWorkspace(source, id);
+    if (fromLegacy) {
+      try { localStorage.setItem(WORKSPACE_PREFIX + id, JSON.stringify(normalized)); } catch (e) { console.warn(e); }
+    }
+    return normalized;
   }
-  let state = load();
+  let state = ROUTE_CHILD ? loadWorkspace(ROUTE_CHILD) : null;
   let view = "home", tab = {};
-  let eyeLeft = state.settings.eyeMinutes * 60, eyeInterval = null, eyeRunning = false;
+  /* 护眼：墙钟锚点自动计时，单次上限 15 分钟、每日累计上限 30 分钟（卫健委口径） */
+  const EYE_SESSION_MAX = () => Math.min(15, Math.max(5, +state.settings.eyeMinutes || 15)) * 60;
+  const EYE_DAILY_MAX = () => Math.min(30, Math.max(5, +state.settings.dailyGoal || 30)) * 60;
+  const savedEye = state && state.eye && state.eye.date === dayKey() ? state.eye : { date: dayKey(), activeSec: 0, sessionSec: 0 };
+  let eye = { date: savedEye.date, activeSec: +savedEye.activeSec || 0, sessionSec: +savedEye.sessionSec || 0,
+    anchor: 0, hintShown: false, restActive: false, restTimer: null };
   let audioCtx = null;
 
   const child = () => state.children.find(c => c.id === state.activeChildId) || state.children[0];
@@ -120,7 +161,10 @@
     if (!p.days[k]) p.days[k] = { tasks: {}, stars: 0, chars: [], words: [] };
     return p.days[k];
   };
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { console.warn(e); } };
+  const save = () => {
+    if (!state || !CHILD_IDS.includes(state.activeChildId)) return;
+    try { localStorage.setItem(WORKSPACE_PREFIX + state.activeChildId, JSON.stringify(state)); } catch (e) { console.warn(e); }
+  };
   const activeTasks = () => (child().track === "girl" ? (D.tasksGirl || []) : (D.tasksBoy || []));
   const allTasks = () => [...(D.tasksBoy || []), ...(D.tasksGirl || [])];
 
@@ -225,17 +269,19 @@
 
   /* ---------- 外框 ---------- */
   function refreshChrome() {
+    if (!state) return;
     const c = child(), p = prog(), t = today(), h = new Date().getHours();
     document.body.classList.toggle("track-boy", c.track !== "girl");
     document.body.classList.toggle("track-girl", c.track === "girl");
     const doneN = activeTasks().filter(tk => (t.tasks || {})[tk["任务ID"]]).length;
     $("#greeting").innerHTML = `${esc(c.name)}，${h < 11 ? "早上好" : h < 14 ? "中午好" : h < 18 ? "下午好" : "晚上好"}！<small>今天已完成 ${doneN} / ${activeTasks().length} 个小任务</small>`;
     $("#starCount").textContent = p.stars;
-    $("#kidSwitch").innerHTML = state.children.map(k => `
-      <button class="kid-card ${k.id === c.id ? "active" : ""}" data-child="${k.id}">
-        <span class="kid-avatar" style="background:${k.color}">${ICON[k.avatar] || ICON.tree}</span>
-        <span><span class="kid-name">${esc(k.name)}</span><span class="kid-meta">${k.age} 岁 · ${k.track === "girl" ? "小花园主" : "小探险家"} · ${state.progress[k.id]?.stars || 0}★</span></span>
-      </button>`).join("") + `<button class="kid-add" data-act="add-child">＋ 添加孩子</button>`;
+    $("#kidSwitch").innerHTML = `
+      <div class="kid-card active kid-current">
+        <span class="kid-avatar" style="background:${c.color}">${ICON[c.avatar] || ICON.dino}</span>
+        <span><span class="kid-name">${esc(c.name)}</span><span class="kid-meta">${c.age} 岁 · ${c.track === "girl" ? "小花园主" : "小探险家"} · 独立学习台</span></span>
+      </div>
+      <button type="button" class="kid-home-btn" data-act="go-home" title="返回首页，重新选择哥哥或妹妹" aria-label="返回首页，重新选择哥哥或妹妹">${ICON.home}<span>返回首页 · 换小朋友</span></button>`;
     const navHtml = NAV.map(([id, label, icon]) =>
       `<button class="nav-item ${view === id ? "active" : ""}" data-view="${id}">${icon}<span>${label}</span></button>`).join("");
     $("#nav").innerHTML = navHtml;
@@ -248,8 +294,9 @@
     $("#soundBtn").classList.toggle("off", !s.sound);
     $("#voiceBtn").innerHTML = s.voice ? ICON.voice : ICON.novoice;
     $("#voiceBtn").classList.toggle("off", !s.voice);
-    $("#eyeTimerText").textContent = fmtTime(eyeLeft);
-    $("#eyeTimerBtn").classList.toggle("running", eyeRunning);
+    $("#eyeTimerText").textContent = fmtTime(Math.max(0, EYE_SESSION_MAX() - eye.sessionSec));
+    $("#eyeTimerBtn").classList.toggle("running", !eye.restActive);
+    $("#eyeTimerBtn").title = `护眼计时自动运行中：单次 ${Math.round(EYE_SESSION_MAX() / 60)} 分钟，今日已用 ${Math.floor(eye.activeSec / 60)} 分钟 / 上限 ${Math.round(EYE_DAILY_MAX() / 60)} 分钟`;
   }
   function fmtTime(s) { return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`; }
   function setView(v) { view = v; $("#sidebar").classList.remove("open"); render(); window.scrollTo({ top: 0, behavior: "smooth" }); }
@@ -327,7 +374,7 @@
         return `<button class="island ${ok ? "unlocked" : ""}" style="left:${p.x}%;top:${p.y}%" data-redeem="${l["奖励ID"]}" title="${esc(l["奖励名称"])}">
           <span class="island-bubble">${REWARD_ICON[l["奖励ID"]] || ICON.star}</span>
           <span class="island-name">${esc(l["奖励名称"])}</span>
-          <span class="island-star">${ok ? "★ 可兑换" : "★ " + need}</span>
+          <span class="island-star">${ok ? "★ 可解锁" : "★ " + need}</span>
         </button>`;
       }).join("")}
       <div class="journey-hero" style="left:${cur.x}%;top:${cur.y}%" aria-hidden="true"><svg viewBox="0 0 32 32" width="30" height="30"><path d="M16 3c5 4 7 10 7 16l-7 5-7-5c0-6 2-12 7-16Z" fill="#E9B87D" stroke="#C99655" stroke-width="1.5"/><circle cx="16" cy="14" r="3" fill="#8EB7C4"/><path d="M9 19 5 24l5-1M23 19l4 5-5-1" fill="#DDA094"/></svg></div>
@@ -346,12 +393,12 @@
       const need = parseInt(l["所需星星"], 10);
       const ok = stars >= need, pct = Math.min(100, stars / need * 100);
       return `<div class="card ladder-step ${ok ? "unlocked" : ""}">
-        <div class="ladder-top"><span class="chip star">★ ${need}</span><span class="tag ${ok ? "sage" : ""}">${ok ? "可兑换" : "还差 " + (need - stars) + "★"}</span></div>
+        <div class="ladder-top"><span class="chip star">★ ${need}</span><span class="tag ${ok ? "sage" : ""}">${ok ? "可解锁" : "还差 " + (need - stars) + "★"}</span></div>
         <div class="ladder-name">${esc(l["奖励名称"])}</div>
         <div class="ladder-desc">${esc(l["说明"])}</div>
         <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
         <div class="task-foot"><span class="chip">${esc(l["类别"])}</span>
-          ${ok ? `<button class="btn warm sm" data-redeem="${l["奖励ID"]}">立即兑换</button>` : `<span class="chip">${pct.toFixed(0)}%</span>`}</div>
+          ${ok ? `<button class="btn warm sm" data-redeem="${l["奖励ID"]}">记录达成</button>` : `<span class="chip">${pct.toFixed(0)}%</span>`}</div>
       </div>`;
     }).join("");
   }
@@ -388,7 +435,7 @@
         <div class="hero-main">
           <div class="eyebrow">★ ${esc(lv.name)} · ${c.age} 岁 · ${esc(c.title || "小探险家")} · ${esc(c.className || "")}</div>
           <h2>${esc(c.name)}，${isGirl ? "小花兔花园开门啦！" : "恐龙太空探险开始啦！"}</h2>
-          <p>${isGirl ? "今天先和小兔、小花一起认字涂色，慢慢攒星星，讲一个暖暖的故事。只加星不扣分，不想做就换一个玩。" : "今天带机器人闯迷宫、给火箭算燃料、认恐龙名字，攒星星兑换探险装备。只加星不扣分，答错也能再来一次。"}每 15 分钟记得远眺休息。</p>
+          <p>${isGirl ? "今天先和小兔、小花一起认字涂色，慢慢攒星星，讲一个暖暖的故事。只加星不扣分，不想做就换一个玩。" : "今天带机器人闯迷宫、给火箭算燃料、认恐龙名字，攒星星解锁探险装备。只加星不扣分，答错也能再来一次。"}每 15 分钟记得远眺休息。</p>
           <div class="level-row"><span>当前 ${p.stars}★</span><div class="progress-track" style="flex:1"><div class="progress-fill" style="width:${lv.pct}%"></div></div><span>${lv.next ? "距「" + esc(lv.nextName) + "」还差 " + (lv.next - p.stars) + "★" : "已满级"}</span></div>
           <div class="btn-row" style="margin-top:16px">
             <button class="btn primary lg" data-act="quick-start">开始今日第一项 ${ICON.home}</button>
@@ -402,10 +449,10 @@
         </div>
       </div>
 
-      <div class="section-title">★ 星岛成长路线 <small>沿着弯弯的小路攒星星，点小岛兑换亲子陪伴与体验</small></div>
+      <div class="section-title">★ 星岛成长路线 <small>沿着弯弯的小路攒星星，点小岛记录解锁的亲子约定</small></div>
       ${starJourneyHtml(true)}
 
-      <div class="section-title">${esc(c.name)}的定制学习曲线 <small>${esc(c.className)} · 12 周专属路线，和另一个孩子完全不同</small></div>
+      <div class="section-title">${esc(c.name)}的定制学习曲线 <small>${esc(c.className)} · 只属于${esc(c.name)}的 12 周专属路线</small></div>
       <div class="card chart-box"><div class="chart-title">${isGirl ? "小花园缓坡路线" : "探险队加速路线"} <span class="chip ${isGirl ? "clay" : "sky"}">${esc((D.curve || [])[0]?.[isGirl ? "妹妹主题" : "哥哥主题"] || "")} → ${esc((D.curve || []).slice(-1)[0]?.[isGirl ? "妹妹主题" : "哥哥主题"] || "")}</span></div><div id="chartCurve" class="chart-canvas" style="height:230px"></div></div>
 
       <div class="section-title">我们的成长曲线 <small>看趋势不盯数字，每一颗星都是一起玩的痕迹</small></div>
@@ -424,7 +471,7 @@
           <span class="chip ${isGirl ? "clay" : "sky"}">${esc(x["能力标签"])} · 去玩</span>
         </button>`).join("")}</div>
 
-      <div class="section-title">今日冒险任务 <small>${esc(c.className)} 专属 · 和另一个孩子不重样</small></div>
+      <div class="section-title">今日冒险任务 <small>${esc(c.className)} · 今天只给${esc(c.name)}准备的 ${tasks.length} 个小任务</small></div>
       <div class="grid grid-4">${tasks.map(tk => {
         const [bg, fg] = MODULE_COLORS[tk["模块"]] || ["var(--paper-3)", "var(--ink)"];
         const isDone = !!(t.tasks || {})[tk["任务ID"]];
@@ -947,13 +994,11 @@
   let resFilter = "", resDir = "全部";
   function renderParent() {
     const s = state.settings;
-    const stats = state.children.map(c => {
-      const p = state.progress[c.id] || emptyProgress(), t = p.days[dayKey()] || { tasks: {}, stars: 0 };
-      return `<div class="card"><div class="task-top"><div class="kid-avatar" style="background:${c.color};width:44px;height:44px">${ICON[c.avatar] || ICON.tree}</div>
-        <div><div class="task-title">${esc(c.name)} · ${c.age} 岁</div><div class="chip" style="margin-top:4px">${p.stars} ★ · 连续 ${p.streak || 0} 天</div></div></div>
+    const c = child(), p = prog(), t = today();
+    const stats = `<div class="card"><div class="task-top"><div class="kid-avatar" style="background:${c.color};width:44px;height:44px">${ICON[c.avatar] || ICON.dino}</div>
+        <div><div class="task-title">${esc(c.name)} · ${c.age} 岁 · ${esc(c.title)}</div><div class="chip" style="margin-top:4px">${p.stars} ★ · 连续 ${p.streak || 0} 天</div></div></div>
         <div class="list-row" style="margin-top:10px"><div class="grow"><div class="t">今日完成 ${Object.keys(t.tasks || {}).length} 项</div><div class="d">识字 ${p.stats?.chars || 0} · 数学答对 ${p.stats?.mathOk || 0} · 英文答对 ${p.stats?.enOk || 0} · 共读 ${p.stats?.read || 0} 次</div></div></div>
-        <div class="chip sage">徽章 ${(p.badges || []).length} / ${(D.badges || []).length}</div></div>`;
-    }).join("");
+        <div class="chip sage">徽章 ${(p.badges || []).length} / ${(D.badges || []).length} · 独立档案仅本浏览器保存</div></div>`;
     const dirs = ["全部", ...new Set((D.resources || []).map(r => r["目录"]))];
     const resources = (D.resources || []).filter(r =>
       (resDir === "全部" || r["目录"] === resDir) &&
@@ -964,38 +1009,43 @@
         <div class="d">${esc(g[ageCol])}</div></div><span class="tag">${esc(g["时长"])}</span></div>`;
     }).join("");
     const curve = D.curve || [];
-    const trackChart = `<div class="card chart-box"><div class="chart-title">12 周双轨定制成长曲线 <small>哥哥加速冲刺 · 妹妹稳步铺开</small></div>
+    const isGirl = c.track === "girl";
+    const targetKey = isGirl ? "妹妹累计目标星" : "哥哥累计目标星";
+    const themeKey = isGirl ? "妹妹主题" : "哥哥主题";
+    const trackChart = `<div class="card chart-box"><div class="chart-title">${esc(c.name)}的 12 周专属成长曲线 <small>${isGirl ? "妹妹 · 小花园稳步路线" : "哥哥 · 探险队加速路线"}（不含另一个孩子的数据）</small></div>
         <div id="chartTrackCompare" class="chart-canvas" style="height:270px"></div></div>
-      <div class="card" style="margin-top:12px"><div class="chart-title">每周主题对照 <small>两个孩子玩的内容不重样</small></div>
-        <div style="overflow-x:auto"><table class="curve-table"><thead><tr><th>周次</th><th>哥哥（5 岁 · 探险队）</th><th>目标</th><th>妹妹（3 岁 · 小花园）</th><th>目标</th></tr></thead>
-        <tbody>${curve.map(r => `<tr><td>第 ${r["周次"]} 周</td><td>${esc(r["哥哥主题"])}</td><td>${r["哥哥累计目标星"]}★</td><td>${esc(r["妹妹主题"])}</td><td>${r["妹妹累计目标星"]}★</td></tr>`).join("")}</tbody></table></div></div>`;
-    const chart = `<div class="card chart-box"><div class="chart-title">${esc(child().name)} 近 7 天星星曲线</div><div id="chartParentLine" class="chart-canvas"></div></div>
-      <div class="card chart-box"><div class="chart-title">各模块互动占比</div><div id="chartParentPie" class="chart-canvas"></div></div>`;
+      <div class="card" style="margin-top:12px"><div class="chart-title">${esc(c.name)}的每周主题与目标 <small>${esc(c.className)} · 另一方的主题不在这个学习台展示</small></div>
+        <div style="overflow-x:auto"><table class="curve-table"><thead><tr><th>周次</th><th>${esc(c.name)}的每周主题</th><th>累计目标星</th></tr></thead>
+        <tbody>${curve.map(r => `<tr><td>第 ${r["周次"]} 周</td><td>${esc(r[themeKey])}</td><td>${r[targetKey]}★</td></tr>`).join("")}</tbody></table></div></div>`;
+    const chart = `<div class="card chart-box"><div class="chart-title">${esc(c.name)} 近 7 天星星曲线</div><div id="chartParentLine" class="chart-canvas"></div></div>
+      <div class="card chart-box"><div class="chart-title">${esc(c.name)}的各模块互动占比</div><div id="chartParentPie" class="chart-canvas"></div></div>`;
     const rewards = `<div class="card"><div style="font-size:14px;font-weight:900;margin-bottom:8px">星星兑换奖励 <small style="color:var(--ink-2);font-weight:500">（当前 ${prog().stars} ★）</small></div>
       ${(D.levels || []).map(r => {
         const need = parseInt(r["所需星星"], 10);
         return `<div class="list-row reward-card"><div class="grow"><div class="t">${esc(r["奖励名称"])} <span class="chip star">★ ${need}</span></div><div class="d">${esc(r["说明"])} · ${esc(r["依据"])}</div></div>
-          <button class="btn ${prog().stars >= need ? "warm" : ""} sm" data-redeem="${r["奖励ID"]}" ${prog().stars < need ? "disabled" : ""}>${prog().stars >= need ? "兑换" : "还差 " + (need - prog().stars) + "★"}</button></div>`;
+          <button class="btn ${prog().stars >= need ? "warm" : ""} sm" data-redeem="${r["奖励ID"]}" ${prog().stars < need ? "disabled" : ""}>${prog().stars >= need ? "记录达成" : "还差 " + (need - prog().stars) + "★"}</button></div>`;
       }).join("")}
       <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line);font-size:12px;color:var(--ink-2)">
-        <b>过程性加分（不靠屏幕）</b>：户外 1 小时、自由玩耍不被打断、帮家人做事、情绪说出来，都可按次加分。
+        <b>星星只累计、不扣减</b>：记录达成不会减少星星；户外 1 小时、自由玩耍不被打断、帮家人做事、情绪说出来，都可按次加分。
         <div class="btn-row" style="margin-top:10px">
           <button class="btn sky sm" data-act="bonus" data-bonus="outdoor" data-label="户外运动" data-star="5">☀ 户外打卡 +5★</button>
           <button class="btn soft sm" data-act="bonus" data-bonus="play" data-label="自由玩耍" data-star="3">🧩 自由玩耍 +3★</button>
           <button class="btn warm sm" data-act="bonus" data-bonus="dad" data-label="爸爸陪伴" data-star="5">👨 爸爸陪伴 +5★</button>
         </div></div></div>`;
-    return head("家长中心", "进度、护眼与本地资源库", "两个孩子分开记录；所有内容都在 E 盘，可被其他软件直接读写同步") +
-      `<div class="section-title">两个孩子的学习账</div><div class="grid grid-2">${stats}</div>
-      <div class="section-title">双轨定制学习曲线 <small>两条曲线、两套任务、两份主题，不是同一套内容按年龄缩放</small></div>
+    return head("家长中心", `${esc(c.name)}的独立学习账与家长设置`, LOCAL_FILE
+      ? "本页只显示当前孩子的进度与设置；本机打开时可直接读写本地数据层"
+      : "本页只显示当前孩子的进度与设置；数据只保存在当前设备的浏览器里") +
+      `<div class="section-title">${esc(c.name)}的学习账 <small>与另一个孩子完全分开，各存各的星星、徽章和成长记录</small></div><div class="grid grid-2">${stats}</div>
+      <div class="section-title">${esc(c.name)}的定制学习曲线 <small>只跟随${esc(c.name)}自己的路线与进度，不在兄妹之间互相比星数</small></div>
       ${trackChart}
       <div class="section-title">成长周报与奖励</div><div class="grid grid-2">${chart}${rewards}</div>
       <div class="section-title">本周亲子游戏计划 <small>按当前孩子年龄自动显示对应难度</small></div><div class="card">${plan}</div>
-      <div class="section-title">护眼与互动设置</div>
+      <div class="section-title">${esc(c.name)}的护眼与互动设置 <small>这些开关只作用于当前学习台，不影响另一个孩子</small></div>
       <div class="settings-grid">
         <div class="setting"><div><div class="t">单次用眼提醒</div><div class="d">建议 3–6 岁单次不超过 15 分钟</div></div>
-          <select class="input" data-setting="eyeMinutes">${[10, 15, 20, 30].map(m => `<option value="${m}" ${s.eyeMinutes === m ? "selected" : ""}>${m} 分钟</option>`).join("")}</select></div>
+          <select class="input" data-setting="eyeMinutes">${[10, 15].map(m => `<option value="${m}" ${Math.min(15, s.eyeMinutes) === m ? "selected" : ""}>${m} 分钟</option>`).join("")}</select></div>
         <div class="setting"><div><div class="t">每日屏幕目标</div><div class="d">卫健委科普：3–6 岁每日累计建议 ≤30 分钟</div></div>
-          <select class="input" data-setting="dailyGoal">${[15, 20, 30, 45].map(m => `<option value="${m}" ${s.dailyGoal === m ? "selected" : ""}>${m} 分钟</option>`).join("")}</select></div>
+          <select class="input" data-setting="dailyGoal">${[15, 20, 30].map(m => `<option value="${m}" ${Math.min(30, s.dailyGoal) === m ? "selected" : ""}>${m} 分钟</option>`).join("")}</select></div>
         <div class="setting"><div><div class="t">柔和提示音</div><div class="d">答对时的轻木琴音</div></div>
           <button class="btn ${s.sound ? "primary" : ""} sm" data-toggle="sound">${s.sound ? "已开启" : "已关闭"}</button></div>
         <div class="setting"><div><div class="t">语音朗读</div><div class="d">汉字、拼音、英文单词发音</div></div>
@@ -1003,27 +1053,37 @@
       </div>
       <div class="section-title">家长育儿锦囊 <small>来自本机百度网盘同步育儿书与 /parenting-expert，云端可用</small></div>
       <div class="card">${(D.parentTips || []).map((x, i) => `<div class="list-row"><span class="tag sage">${i + 1}</span><div class="grow"><div class="d" style="font-size:13px;color:var(--ink)">${esc(x)}</div></div></div>`).join("")}
-        <div style="font-size:12px;color:var(--ink-2);margin-top:10px">本机完整 4 本育儿书见 E:\\幼儿学习工作台\\06_家长育儿书架\\（家长中心下方资源库可打开，云端仅放要点）</div></div>
+        <div style="font-size:12px;color:var(--ink-2);margin-top:10px">本机完整 4 本育儿书见 06_家长育儿书架\\（${LOCAL_FILE ? "可在下方资源库打开" : "需在本机打开工作台查看，云端仅放要点"}）</div></div>
 
-      <div class="section-title">本地资源库 <small>共 ${(D.resources || []).length} 个文件，带来源与 SHA256 校验</small></div>
+      ${LOCAL_FILE ? `<div class="section-title">本地资源库 <small>共 ${(D.resources || []).length} 个文件，带来源与 SHA256 校验</small></div>
       <div class="card">
         <div class="resource-bar">
           <input class="input" id="resSearch" placeholder="搜文件名、来源…" value="${esc(resFilter)}" style="flex:1;min-width:180px">
           <select class="input" id="resDir">${dirs.map(d => `<option ${d === resDir ? "selected" : ""}>${esc(d)}</option>`).join("")}</select>
-          <a class="btn sky sm" href="../" target="_blank" rel="noopener">打开 E:\\幼儿学习工作台</a>
+          <a class="btn sky sm" href="${localHref("README.md")}" target="_blank" rel="noopener">查看工作区说明</a>
         </div>
-        ${resources.map(r => `<div class="resource-item"><div style="flex:1;min-width:220px">
-          <div class="rn">${esc(r["名称"])}</div><div class="rm">${esc(r["路径"])} · ${r["大小KB"]} KB · ${esc(r["来源"])} · SHA256 ${r["sha256"].slice(0, 10)}…</div></div>
-          <a class="btn sm" href="../${encodeURI(r["路径"])}" target="_blank" rel="noopener">打开</a></div>`).join("") || `<p style="color:var(--ink-2)">没有匹配文件</p>`}
+        ${resources.map(r => {
+          const href = localHref(r["路径"]);
+          return `<div class="resource-item"><div style="flex:1;min-width:220px">
+            <div class="rn">${esc(r["名称"])}</div><div class="rm">${esc(r["路径"])} · ${r["大小KB"]} KB · ${esc(r["来源"])} · SHA256 ${(r["sha256"] || "").slice(0, 10)}…</div></div>
+            ${href ? `<a class="btn sm" href="${href}" target="_blank" rel="noopener">打开</a>` : `<span class="chip">仅本机</span>`}</div>`;
+        }).join("") || `<p style="color:var(--ink-2)">没有匹配文件</p>`}
+      </div>` : `<div class="card" style="font-size:13px;color:var(--ink-2)">云端版不提供本机文件访问；资源索引与 SHA256 明细仅在本机打开 工作台\\index.html 时显示。</div>`}
+      <div class="section-title">平板使用说明 <small>电脑桌面一键入口 · 同一 Wi-Fi 连本机 · 进度备份</small></div>
+      <div class="card">
+        <div class="list-row"><div class="grow"><div class="t">平板 / 手机上怎么用这个工作台</div><div class="d">双击桌面「芽芽学习工作台」即可打开；平板连同一 Wi-Fi 访问本机只读入口，进度保存在各设备浏览器本地，可导出 / 导入备份</div></div>
+          ${localHref("平板使用说明.md") ? `<a class="btn sky sm" href="${localHref("平板使用说明.md")}" target="_blank" rel="noopener">打开使用说明</a>` : `<span class="chip">见 平板使用说明.md</span>`}</div>
+        <div class="list-row"><div class="grow"><div class="t">家长手机 / 平板一键入口（局域网）</div><div class="d">在电脑双击工作区根目录的「启动平板服务.bat」，按窗口打印的地址在同一 Wi-Fi 下的平板浏览器打开</div></div>
+          <span class="chip">启动平板服务.bat</span></div>
       </div>
       <div class="section-title">数据同步（给其他软件接入）</div>
       <div class="card">
-        <div class="list-row"><div class="grow"><div class="t">导出当前进度到 JSON</div><div class="d">生成 progress_export.json，可放入 数据\\ 供 Excel/脚本读取同步</div></div>
+        <div class="list-row"><div class="grow"><div class="t">导出${esc(c.name)}自己的进度到 JSON</div><div class="d">只导出当前学习台，文件名以 progress_${c.id}_${esc(c.name)}_ 开头，另一方数据不会混进来</div></div>
           <button class="btn primary sm" data-act="export">导出进度</button></div>
-        <div class="list-row"><div class="grow"><div class="t">从 JSON 导入进度</div><div class="d">选择之前导出的进度文件，覆盖当前浏览器记录</div></div>
+        <div class="list-row"><div class="grow"><div class="t">导入${esc(c.name)}的专属备份</div><div class="d">只接受与当前学习台匹配的备份；导入会覆盖${esc(c.name)}在本浏览器的记录，不影响另一个孩子</div></div>
           <button class="btn sm" data-act="import">导入进度</button></div>
-        <div class="list-row"><div class="grow"><div class="t">修改内容后刷新工作台</div><div class="d">编辑 数据\\*.csv 后运行 python 工具\\build_data.py，自动生成 工作台\\data.js 与资源索引</div></div>
-          <a class="btn sm" href="../README.md" target="_blank" rel="noopener">查看说明</a></div>
+        <div class="list-row"><div class="grow"><div class="t">修改内容后刷新工作台</div><div class="d">编辑 数据\\*.csv 后运行 python 工具\\build_data.py，自动生成 工作台\\data.js 与资源索引（脚本不会覆盖每个孩子的浏览器进度）</div></div>
+          ${localHref("README.md") ? `<a class="btn sm" href="${localHref("README.md")}" target="_blank" rel="noopener">查看说明</a>` : `<span class="chip">仅本机</span>`}</div>
       </div>`;
   }
 
@@ -1094,9 +1154,10 @@
     });
   }
   function renderParentCharts() {
-    const p = prog(), ws = weekSeries(), curve = D.curve || [];
-    const boyStars = state.progress["c1"]?.stars || 0, girlStars = state.progress["c2"]?.stars || 0;
-    const wk = id => Math.max(0, Math.min(curve.length - 1, Object.keys(state.progress[id]?.days || {}).length - 1));
+    const p = prog(), ws = weekSeries(), curve = D.curve || [], c = child(), isGirl = c.track === "girl";
+    const targetKey = isGirl ? "妹妹累计目标星" : "哥哥累计目标星";
+    const main = isGirl ? "#DDA094" : "#8EB7C4";
+    const weekIdx = Math.max(0, Math.min(curve.length - 1, Object.keys(p.days || {}).length - 1));
     drawChart("chartTrackCompare", {
       grid: { left: 44, right: 26, top: 36, bottom: 30 },
       tooltip: { trigger: "axis" },
@@ -1105,12 +1166,10 @@
         axisLine: { lineStyle: { color: "#DDD5C2" } }, axisLabel: { color: "#6C7B6F", fontSize: 11 }, axisTick: { show: false } },
       yAxis: { type: "value", min: 0, splitLine: { lineStyle: { color: "#EDE7D8", type: "dashed" } }, axisLabel: { color: "#6C7B6F", fontSize: 11 } },
       series: [
-        { name: "哥哥·探险队目标", type: "line", smooth: true, symbolSize: 7, data: curve.map(r => +r["哥哥累计目标星"]),
-          lineStyle: { color: "#8EB7C4", width: 4 }, itemStyle: { color: "#8EB7C4" } },
-        { name: "妹妹·小花园目标", type: "line", smooth: true, symbolSize: 7, data: curve.map(r => +r["妹妹累计目标星"]),
-          lineStyle: { color: "#DDA094", width: 4 }, itemStyle: { color: "#DDA094" } },
-        { name: "实际进度", type: "scatter", symbolSize: 16,
-          data: [["第" + (wk("c1") + 1) + "周", boyStars], ["第" + (wk("c2") + 1) + "周", girlStars]],
+        { name: `${c.name}·${isGirl ? "小花园" : "探险队"}目标`, type: "line", smooth: true, symbolSize: 7, data: curve.map(r => +r[targetKey]),
+          lineStyle: { color: main, width: 4 }, itemStyle: { color: main } },
+        { name: `${c.name}的实际进度`, type: "scatter", symbolSize: 16,
+          data: [["第" + (weekIdx + 1) + "周", p.stars]],
           itemStyle: { color: "#E9B87D", borderColor: "#C99655", borderWidth: 3 } },
       ],
     });
@@ -1120,8 +1179,10 @@
       xAxis: { type: "category", data: ws.map(x => x.label), axisLine: { lineStyle: { color: "#DDD5C2" } }, axisLabel: { color: "#6C7B6F", fontSize: 12 }, axisTick: { show: false } },
       yAxis: { type: "value", min: 0, splitLine: { lineStyle: { color: "#EDE7D8", type: "dashed" } }, axisLabel: { color: "#6C7B6F", fontSize: 11 } },
       series: [{ type: "line", smooth: true, symbolSize: 10, data: ws.map(x => x.stars),
-        lineStyle: { color: "#8EB7C4", width: 4 }, itemStyle: { color: "#E9B87D", borderColor: "#C99655", borderWidth: 2 },
-        areaStyle: { color: { type: "linear", x: 0, y: 0, x2: 0, y2: 1, colorStops: [{ offset: 0, color: "rgba(142,183,196,.35)" }, { offset: 1, color: "rgba(142,183,196,.02)" }] } } }],
+        lineStyle: { color: main, width: 4 }, itemStyle: { color: "#E9B87D", borderColor: "#C99655", borderWidth: 2 },
+        areaStyle: { color: { type: "linear", x: 0, y: 0, x2: 0, y2: 1, colorStops: [
+          { offset: 0, color: isGirl ? "rgba(221,160,148,.35)" : "rgba(142,183,196,.35)" },
+          { offset: 1, color: isGirl ? "rgba(221,160,148,.02)" : "rgba(142,183,196,.02)" }] } } }],
     });
     const st = p.stats || {}, parts = [
       ["识字", (st.chars || 0) + (st.charQuizOk || 0)], ["数学", st.mathOk || 0], ["英语", st.enOk || 0],
@@ -1266,33 +1327,107 @@
   function closePoem() { clearInterval(poemTimer); $("#poemOverlay").hidden = true; $("#poemOverlay").innerHTML = "";
     document.body.style.overflow = ""; if ("speechSynthesis" in window) speechSynthesis.cancel(); }
 
-  /* ---------- 护眼计时 ---------- */
-  function eyeTick() {
-    if (!eyeRunning) return;
-    eyeLeft--;
-    $("#eyeTimerText").textContent = fmtTime(Math.max(eyeLeft, 0));
-    if (eyeLeft <= 0) { eyeRunning = false; clearInterval(eyeInterval); eyeLeft = state.settings.eyeMinutes * 60; refreshChrome(); showEyeRest(); }
+  /* ---------- 护眼计时（墙钟锚点 + 自动执行，单次 15 分钟 / 每日 30 分钟上限） ---------- */
+  function persistEye() {
+    state.eye = { date: eye.date, activeSec: eye.activeSec, sessionSec: eye.sessionSec };
+    save();
   }
-  function toggleEye() {
-    if (eyeRunning) { eyeRunning = false; clearInterval(eyeInterval); }
-    else { eyeRunning = true; eyeInterval = setInterval(eyeTick, 1000); }
-    refreshChrome();
+  function eyeFlush() {
+    if (!eye.anchor) return;
+    const delta = Math.max(0, Math.min(300, Math.floor((Date.now() - eye.anchor) / 1000)));
+    eye.anchor = 0;
+    if (delta > 0) { eye.activeSec += delta; eye.sessionSec += delta; persistEye(); }
   }
-  function showEyeRest() {
-    chime(true);
-    openModal(`<div class="eyebrow">护眼小卫士</div><h3>眼睛休息一下吧</h3>
-      <p>站起来看看 6 米以外的远处，眨眨眼、伸个懒腰。休息完再回来攒星星～</p>
-      <div class="count-big" id="restCount">20</div>
-      <div class="btn-row" style="justify-content:center">
-        <button class="btn primary" data-act="rest-done">休息好了 +2★</button>
-        <button class="btn" data-act="rest-more">再看 5 分钟</button>
-      </div>`);
-    let n = 20; const iv = setInterval(() => {
-      n--; const el = $("#restCount"); if (el) el.textContent = n;
-      if (n <= 0) { clearInterval(iv); }
+  function eyeSync() {
+    if (!state) return;
+    if (eye.date !== dayKey()) {
+      eye.date = dayKey(); eye.activeSec = 0; eye.sessionSec = 0; eye.hintShown = false;
+      clearInterval(eye.restTimer); eye.restTimer = null; closeEyeRest();
+      eye.anchor = document.hidden ? 0 : Date.now();
+      persistEye(); updateEyeChrome(); return;
+    }
+    if (!document.hidden) { eyeFlush(); if (!eye.restActive) eye.anchor = Date.now(); }
+    else eyeFlush();
+    updateEyeChrome();
+    checkEyeThresholds();
+  }
+  function updateEyeChrome() {
+    if (!state) return;
+    const el = $("#eyeTimerText"); if (el) el.textContent = fmtTime(Math.max(0, EYE_SESSION_MAX() - eye.sessionSec));
+    const btn = $("#eyeTimerBtn"); if (btn) {
+      btn.classList.toggle("running", !eye.restActive);
+      btn.title = `护眼计时自动运行中：单次 ${Math.round(EYE_SESSION_MAX() / 60)} 分钟，今日已用 ${Math.floor(eye.activeSec / 60)} 分钟 / 上限 ${Math.round(EYE_DAILY_MAX() / 60)} 分钟`;
+    }
+  }
+  function checkEyeThresholds() {
+    if (eye.restActive) return;
+    const left = EYE_SESSION_MAX() - eye.sessionSec;
+    if (left <= 120 && left > 0 && !eye.hintShown) { eye.hintShown = true; showEyeHint(); }
+    if (eye.sessionSec >= EYE_SESSION_MAX() || eye.activeSec >= EYE_DAILY_MAX()) {
+      showEyeRest(eye.activeSec >= EYE_DAILY_MAX());
+    }
+  }
+  function showEyeHint() {
+    let bar = $("#eyeHint");
+    if (!bar) { bar = document.createElement("div"); bar.id = "eyeHint"; bar.className = "eye-hint"; bar.setAttribute("aria-live", "polite"); document.body.appendChild(bar); }
+    bar.textContent = "再玩一会儿，就要让眼睛休息啦～ 看看窗外的远处吧";
+    bar.classList.add("show");
+    clearTimeout(eye.hintTimer);
+    eye.hintTimer = setTimeout(() => bar.classList.remove("show"), 5000);
+  }
+  function showEyeRest(dailyReached) {
+    eye.restActive = true; eye.anchor = 0;
+    clearInterval(eye.restTimer);
+    document.body.classList.add("eye-resting");
+    const box = $("#eyeRest"); box.hidden = false;
+    const renderRest = n => {
+      box.innerHTML = `<div class="eye-rest-body">
+        <div class="eyebrow">护眼小卫士 · ${dailyReached ? "今日用眼已满" : "远眺休息"}</div>
+        <h3>${dailyReached ? "今天的屏幕时间用满啦，和爸爸妈妈去玩吧" : "看看 6 米以外的远处，眨眨眼"}</h3>
+        <p>${dailyReached ? "接下来的时间留给户外、绘本和亲子游戏～" : "让眼睛安静休息 20 秒，伸个小懒腰"}</p>
+        <div class="count-big" id="restCount">${n}</div>
+        <div class="btn-row" style="justify-content:center">
+          ${dailyReached
+            ? `<button class="btn primary" data-act="eye-rest-games">去玩亲子游戏</button>
+               <button class="btn" data-act="eye-reset">家长重置今日计时</button>`
+            : `<button class="btn primary" data-act="eye-rest-continue" ${n > 0 ? "disabled" : ""}>我休息好了，继续玩</button>`}
+        </div></div>`;
+    };
+    let n = 20; renderRest(n);
+    eye.restTimer = setInterval(() => {
+      n--;
+      if (n <= 0) { clearInterval(eye.restTimer); eye.restTimer = null; renderRest(0); return; }
+      const el = $("#restCount"); if (el) el.textContent = n;
+      if (n === 0) renderRest(0);
     }, 1000);
-    $("#overlay").onclick = e => { if (e.target.id === "overlay") { clearInterval(iv); closeModal(); } };
   }
+  function closeEyeRest() {
+    const box = $("#eyeRest"); if (box) { box.hidden = true; box.innerHTML = ""; }
+    document.body.classList.remove("eye-resting");
+  }
+  function eyeContinue() {
+    clearInterval(eye.restTimer); eye.restTimer = null;
+    closeEyeRest(); eye.restActive = false; eye.sessionSec = 0; eye.hintShown = false;
+    eye.anchor = document.hidden ? 0 : Date.now();
+    persistEye(); updateEyeChrome();
+  }
+  function eyeReset() {
+    if (!window.confirm("确定要重置今日护眼计时吗？请由家长操作。")) return;
+    clearInterval(eye.restTimer); eye.restTimer = null;
+    closeEyeRest(); eye.restActive = false; eye.activeSec = 0; eye.sessionSec = 0; eye.hintShown = false;
+    eye.anchor = document.hidden ? 0 : Date.now();
+    persistEye(); updateEyeChrome(); toast("今日护眼计时已重置");
+  }
+  document.addEventListener("visibilitychange", () => {
+    if (!state) return;
+    if (document.hidden) eyeFlush();
+    else if (!eye.restActive) eye.anchor = Date.now();
+  });
+  window.addEventListener("blur", () => { if (state) eyeFlush(); });
+  window.addEventListener("focus", () => { if (state && !eye.restActive && !document.hidden) eye.anchor = Date.now(); });
+  eye.anchor = state && !document.hidden ? Date.now() : 0;
+  if (state) setInterval(eyeSync, 1000);
+
   function openModal(html) {
     $("#overlay").innerHTML = `<div class="modal">${html}</div>`; $("#overlay").hidden = false;
   }
@@ -1300,17 +1435,19 @@
 
   /* ---------- 事件 ---------- */
   document.addEventListener("click", e => {
+    if (!state) return;
     const t = e.target.closest("button, a[data-act], [data-open-book], [data-gallery], [data-fg]");
     if (!t) return;
     if (t.dataset.view) { setView(t.dataset.view); return; }
-    if (t.dataset.child) { state.activeChildId = t.dataset.child; save(); refreshChrome(); render(); return; }
     if (t.dataset.tab) { tab[t.dataset.tab] = t.dataset.val; render();
       if (t.dataset.tab === "chars" && t.dataset.val === "quiz") speak(`${quizChars.target["汉字"]}，${quizChars.target["组词"]}`, "zh-CN");
       if (t.dataset.tab === "english" && t.dataset.val === "quiz") speak(enQuiz.target["单词"], "en-US");
       return; }
-    if (t.dataset.act === "add-child") { showAddChild(); return; }
     if (t.id === "mobileMenu") { $("#sidebar").classList.toggle("open"); return; }
-    if (t.id === "eyeTimerBtn") { toggleEye(); return; }
+    if (t.id === "eyeTimerBtn") {
+      toast(`护眼自动计时中：本次还剩 ${Math.max(0, Math.ceil((EYE_SESSION_MAX() - eye.sessionSec) / 60))} 分钟，今日已用 ${Math.floor(eye.activeSec / 60)} / ${Math.round(EYE_DAILY_MAX() / 60)} 分钟`);
+      return;
+    }
     if (t.id === "soundBtn") { state.settings.sound = !state.settings.sound; save(); refreshChrome(); if (state.settings.sound) chime(); return; }
     if (t.id === "voiceBtn") { state.settings.voice = !state.settings.voice; save(); refreshChrome(); if (!state.settings.voice && "speechSynthesis" in window) speechSynthesis.cancel(); return; }
     if (t.id === "fullBtn") { toggleFull(); return; }
@@ -1319,6 +1456,7 @@
 
   function handleAction(t) {
     const a = t.dataset.act;
+    if (a === "go-home") { goHome(); return; }
     if (a === "speak") { speak(t.dataset.text, t.dataset.lang || "zh-CN"); return; }
     if (a === "quick-start") { setView("chars"); return; }
     if (t.dataset.openBook) { openReader(t.dataset.openBook); return; }
@@ -1423,16 +1561,19 @@
     /* 家长 */
     if (t.dataset.setting) {
       state.settings[t.dataset.setting] = +t.value;
-      if (t.dataset.setting === "eyeMinutes") { eyeLeft = +t.value * 60; eyeRunning = false; clearInterval(eyeInterval); }
-      save(); refreshChrome(); toast("设置已保存"); return;
+      if (t.dataset.setting === "eyeMinutes") state.settings.eyeMinutes = Math.min(15, state.settings.eyeMinutes);
+      if (t.dataset.setting === "dailyGoal") state.settings.dailyGoal = Math.min(30, state.settings.dailyGoal);
+      save(); refreshChrome(); updateEyeChrome(); checkEyeThresholds(); toast("设置已保存"); return;
     }
     if (t.dataset.toggle) { state.settings[t.dataset.toggle] = !state.settings[t.dataset.toggle]; save(); refreshChrome(); return; }
     if (t.dataset.redeem) {
       const r = (D.levels || []).find(x => x["奖励ID"] === t.dataset.redeem) || (D.rewards || []).find(x => x["奖励ID"] === t.dataset.redeem);
+      if (!r) return;
       const need = parseInt(r?.["所需星星"], 10) || 0, name = r?.["奖励名称"] || r?.["名称"];
       const p = prog(); if (p.stars < need) { toast("星星还不够哦"); return; }
-      p.stars -= need; p.redeemed = p.redeemed || []; p.redeemed.push({ id: r["奖励ID"], name, at: dayKey() });
-      save(); refreshChrome(); render(); chime(true); flyStars(3); toast(`已兑换「${name}」`); return;
+      /* P0：星星只累计不扣减，记录一次「已解锁/达成」而不消费星星 */
+      p.redeemed = p.redeemed || []; p.redeemed.push({ id: r["奖励ID"], name, at: dayKey(), starsAt: p.stars });
+      save(); refreshChrome(); render(); chime(true); toast(`已记录达成「${name}」，星星不会减少`); return;
     }
     if (a === "bonus") {
       const d = today(), key = "bonus_" + t.dataset.bonus;
@@ -1462,15 +1603,9 @@
     }
     if (a === "export") { exportProgress(); return; }
     if (a === "import") { $("#importFile").click(); return; }
-    if (a === "rest-done") { closeModal(); award(2, "眼睛休息好了！"); eyeLeft = state.settings.eyeMinutes * 60; eyeRunning = false; clearInterval(eyeInterval); refreshChrome(); return; }
-    if (a === "rest-more") { closeModal(); eyeLeft = 5 * 60; eyeRunning = true; clearInterval(eyeInterval); eyeInterval = setInterval(eyeTick, 1000); refreshChrome(); return; }
-    if (a === "save-child") {
-      const name = $("#newChildName").value.trim(), age = +$("#newChildAge").value;
-      if (!name) { toast("请填名字"); return; }
-      const id = "c" + Date.now().toString(36);
-      const avatar = age >= 5 ? "tree" : "flower", color = age >= 5 ? "var(--sage-soft)" : "var(--clay-soft)";
-      state.children.push({ id, name, age, avatar, color }); state.progress[id] = emptyProgress(); save(); closeModal(); render(); toast("已添加 " + name); return;
-    }
+    if (a === "eye-rest-continue") { eyeContinue(); refreshChrome(); return; }
+    if (a === "eye-rest-games") { eyeReset(); if (!eye.restActive) setView("quest"); return; }
+    if (a === "eye-reset") { eyeReset(); refreshChrome(); return; }
     if (a === "close-modal") { closeModal(); return; }
     if (a === "breath-toggle") {
       const orb = $("#breathOrb"), lab = $("#breathLabel");
@@ -1512,17 +1647,6 @@
     }
     render();
   }
-  function showAddChild() {
-    openModal(`<div class="eyebrow">家庭档案</div><h3>添加孩子</h3>
-      <p>按年龄自动匹配题目难度与每日任务</p>
-      <div style="text-align:left;display:flex;flex-direction:column;gap:10px">
-        <label style="font-size:13px;font-weight:800">小名<input class="input" id="newChildName" placeholder="例如：弟弟" style="width:100%;margin-top:6px"></label>
-        <label style="font-size:13px;font-weight:800">年龄<select class="input" id="newChildAge" style="width:100%;margin-top:6px">
-          <option value="3">3 岁</option><option value="4" selected>4 岁</option><option value="5">5 岁</option><option value="6">6 岁</option></select></label>
-      </div>
-      <div class="btn-row" style="justify-content:center;margin-top:20px">
-        <button class="btn primary" data-act="save-child">保存</button><button class="btn" data-act="close-modal">取消</button></div>`);
-  }
   function showBreath() {
     openModal(`<div class="eyebrow">情绪小站</div><h3>吹泡泡深呼吸</h3>
       <p>跟着圆圈：吸气 4 秒、呼气 4 秒，做 3 轮心情就慢慢平复啦</p>
@@ -1537,27 +1661,89 @@
       $("#breathLabel").textContent = phase ? "慢慢吸气" : "慢慢呼气";
     }, 4000);
   }
+  /* ---------- 首页选择与路由 ---------- */
+  function enterChild(id) {
+    if (!CHILD_IDS.includes(id)) return;
+    try { sessionStorage.setItem("kid_workbench_last_pick", id); } catch (e) { /* 忽略隐私模式存储限制 */ }
+    const u = new URL(location.href);
+    u.search = "?child=" + id; u.hash = "";
+    location.assign(u.href);
+  }
+  function goHome() {
+    try { save(); } catch (e) { /* 已尽力保存 */ }
+    const u = new URL(location.href);
+    u.search = ""; u.hash = "";
+    location.assign(u.href);
+  }
+  function initLauncher() {
+    const gate = $("#launchGate");
+    document.body.classList.remove("gate-intro");
+    if (!gate) { document.body.classList.remove("choosing"); return; }
+    document.body.classList.add("choosing");
+    gate.hidden = false;
+    const choices = $("#gateChoices");
+    const picks = Array.from(gate.querySelectorAll("[data-pick-child]"));
+    const reduce = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    let timer = null;
+    const reveal = () => {
+      clearTimeout(timer); timer = null;
+      gate.classList.add("ready");
+      if (choices) choices.removeAttribute("inert");
+      picks.forEach(b => { b.disabled = false; });
+      const skip = $("#gateSkip"); if (skip) skip.hidden = true;
+      if (!reduce && picks[0]) { try { picks[0].focus({ preventScroll: true }); } catch (e) { picks[0].focus(); } }
+    };
+    requestAnimationFrame(() => requestAnimationFrame(() => gate.classList.add("show")));
+    if (reduce) reveal(); else timer = setTimeout(reveal, 3000);
+    gate.addEventListener("click", e => {
+      if (e.target.closest("#gateSkip")) { e.preventDefault(); reveal(); return; }
+      const pick = e.target.closest("[data-pick-child]");
+      if (!pick || !gate.classList.contains("ready")) return;
+      enterChild(pick.dataset.pickChild);
+    });
+  }
+  function registerOffline() {
+    if (!("serviceWorker" in navigator) || !/^https?:$/.test(location.protocol)) return;
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./sw.js").catch(err => console.warn("离线缓存暂不可用，不影响在线使用", err));
+    });
+  }
+
   function exportProgress() {
-    const payload = { schema: "kid-workbench-progress/1.0", exported: new Date().toISOString(), state };
+    if (!state) return;
+    const c = child();
+    const payload = { schema: "kid-workbench-progress/1.0", scope: "single-child", exported: new Date().toISOString(), childId: c.id, childName: c.name, state: JSON.parse(JSON.stringify(state)) };
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
     const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
-    a.download = `progress_export_${dayKey()}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-    toast("已导出进度 JSON，可放入 数据\\ 同步");
+    a.download = `progress_${c.id}_${c.name}_${dayKey()}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    toast(`已导出${c.name}自己的进度，可放到 数据\\ 备份`);
   }
 
   /* 搜索与导入的事件委托 */
   document.addEventListener("input", e => {
+    if (!state) return;
     if (e.target.id === "resSearch") { resFilter = e.target.value; const pos = e.target.selectionStart; render(); const el = $("#resSearch"); if (el) { el.focus(); el.setSelectionRange(pos, pos); } }
   });
   document.addEventListener("change", e => {
+    if (!state) return;
     if (e.target.id === "resDir") { resDir = e.target.value; render(); return; }
     if (e.target.id === "importFile" && e.target.files[0]) {
       const f = e.target.files[0], r = new FileReader();
       r.onload = () => {
-        try { const j = JSON.parse(r.result); const s = j.state || j;
-          if (!s.children || !s.children.length) throw new Error("格式不符");
-          state = s; save(); render(); toast("进度已导入");
-        } catch (err) { toast("导入失败：文件格式不对"); }
+        try {
+          const j = JSON.parse(r.result), s = j && j.state ? j.state : j;
+          const cid = state.activeChildId, me = child();
+          if (!s || !Array.isArray(s.children) || !s.progress || typeof s.progress !== "object") throw new Error("format");
+          if (j && j.childId && j.childId !== cid) throw new Error("sibling");
+          const importedProfile = s.children.find(c => c && c.id === cid), importedProg = s.progress[cid];
+          if (!importedProfile || !importedProg || typeof importedProg !== "object") throw new Error(j && j.childId ? "incomplete" : "sibling");
+          const next = normalizeWorkspace({ version: s.version || 3, children: [importedProfile], progress: { [cid]: importedProg }, settings: s.settings || {} }, cid);
+          if (j && j.scope === "single-child" && s.eye && typeof s.eye === "object") next.eye = { ...s.eye };
+          state = next; save(); render(); toast(`已导入${me.name}自己的进度`);
+        } catch (err) {
+          console.warn("导入失败", err);
+          toast("导入失败：" + (err.message === "sibling" ? "这是另一个小朋友的备份，请先返回首页切到对应学习台" : err.message === "incomplete" ? "这份备份缺少当前小朋友的进度记录" : "文件格式不对，不是有效的进度备份"));
+        } finally { e.target.value = ""; }
       }; r.readAsText(f, "utf-8");
     }
   });
@@ -1565,5 +1751,7 @@
   fileInput.type = "file"; fileInput.id = "importFile"; fileInput.accept = "application/json"; fileInput.hidden = true;
   document.body.appendChild(fileInput);
 
-  render();
+  registerOffline();
+  if (ROUTE_CHILD && state) render();
+  else initLauncher();
 })();
